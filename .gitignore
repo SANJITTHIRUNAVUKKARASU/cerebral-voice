@@ -30,6 +30,8 @@ backend/storage/framework/views/*
 storage/audio/*
 !storage/audio/.gitkeep
 storage/models/*
+ai-service/datasets/**/*.wav
+ai-service/datasets/**/*.npz
 *.onnx
 *.pt
 *.bin
