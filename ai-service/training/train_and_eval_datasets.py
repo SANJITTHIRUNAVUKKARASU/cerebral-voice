@@ -158,7 +158,7 @@ def train_and_evaluate(datasets_root: Path, output_dir: Path) -> dict:
     lat = compute_latency_summary(latencies_ms)
 
     report = {
-        "datasets": ["CREMA-D (7442)", "RAVDESS (1440)"],
+        "datasets": ["CREMA-D (7442)", "RAVDESS (1440)", "roleplay_en_in (240)"],
         "train_utterances": int(len(X_tr)),
         "test_utterances": int(len(X_te)),
         "macro_f1": round(macro_f1_score(y_te, np.array(pred_y)), 4),

@@ -82,6 +82,26 @@ def build_manifest(datasets_root: Path) -> List[Dict[str, str]]:
             }
         )
 
+    roleplay_csv = datasets_root / "roleplay_en_in" / "labels.csv"
+    if roleplay_csv.exists():
+        with roleplay_csv.open("r", encoding="utf-8") as rf:
+            for r in csv.DictReader(rf):
+                speaker_id = f"roleplay_{r['speaker_id']}"
+                rows.append(
+                    {
+                        "utterance_id": r["utterance_id"],
+                        "dataset": "roleplay_en_in",
+                        "speaker_id": speaker_id,
+                        "wav_path": f"roleplay_en_in/{r['wav_path']}",
+                        "language": r.get("language", "en-IN"),
+                        "arousal": r["arousal"],
+                        "valence": r["valence"],
+                        "label": r["label"],
+                        "split": assign_speaker_split(speaker_id),
+                        "script_id": f"roleplay_{r['script_id']}",
+                    }
+                )
+
     out_csv = datasets_root / "manifest.csv"
     fieldnames = [
         "utterance_id",
