@@ -75,3 +75,64 @@ export async function getStreamToken(sessionId: string): Promise<string> {
   const json = await res.json();
   return json.data.token;
 }
+
+export async function fetchSessionDetail(sessionId: string): Promise<any> {
+  const res = await fetch(`${API_BASE}/sessions/${sessionId}`, { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error('Failed to load session detail');
+  const json = await res.json();
+  return json.data;
+}
+
+export async function fetchSessionTimeline(sessionId: string): Promise<any> {
+  const res = await fetch(`${API_BASE}/sessions/${sessionId}/timeline`, { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error('Failed to load timeline');
+  const json = await res.json();
+  return json.data;
+}
+
+export async function requestHandoff(sessionId: string, notes: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/sessions/${sessionId}/handoff`, {
+    method: 'POST',
+    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ notes }),
+  });
+  if (!res.ok) throw new Error('Failed to request handoff');
+}
+
+export async function acknowledgeHandoff(sessionId: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/sessions/${sessionId}/handoff/acknowledge`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error('Failed to acknowledge handoff');
+}
+
+export async function releaseSafetyLatch(sessionId: string, reason: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/sessions/${sessionId}/release`, {
+    method: 'POST',
+    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reason }),
+  });
+  if (!res.ok) throw new Error('Failed to release safety latch');
+}
+
+export async function fetchAlerts(): Promise<any[]> {
+  const res = await fetch(`${API_BASE}/alerts`, { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error('Failed to load alerts');
+  const json = await res.json();
+  return json.data;
+}
+
+export async function fetchModels(): Promise<any[]> {
+  const res = await fetch(`${API_BASE}/models`, { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error('Failed to load models');
+  const json = await res.json();
+  return json.data;
+}
+
+export async function fetchEvaluationSummary(): Promise<any> {
+  const res = await fetch(`${API_BASE}/evaluation/summary`, { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error('Failed to load evaluation summary');
+  const json = await res.json();
+  return json.data;
+}

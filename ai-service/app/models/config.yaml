@@ -1,0 +1,24 @@
+model:
+  version: "cva-mvp-0.1-baseline"
+  encoder_name: "WavLM-Base+"
+  wavlm_dim: 768
+  egemaps_dim: 88
+  gru_hidden_dim: 128
+  classes:
+    - calm
+    - stressed
+    - angry
+    - distressed
+  unavailable_classes:
+    - resignation
+    - evasiveness
+    - cooperation
+
+audio:
+  sample_rate: 16000
+  window_ms: 1000
+  hop_ms: 500
+
+safety:
+  distress_arousal_threshold: 0.75
+  high_confidence_threshold: 0.70

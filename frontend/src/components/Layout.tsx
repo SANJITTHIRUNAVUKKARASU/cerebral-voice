@@ -1,4 +1,4 @@
-import { Activity, ShieldAlert, LogOut } from 'lucide-react';
+import { Activity, AlertTriangle, BarChart3, ShieldAlert, LogOut } from 'lucide-react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 
 export function Layout() {
@@ -20,6 +20,12 @@ export function Layout() {
           <nav className="flex items-center gap-4 text-sm text-slate-300">
             <Link to="/" className="hover:text-white flex items-center gap-1">
               <Activity className="w-4 h-4" /> Dashboard
+            </Link>
+            <Link to="/alerts" className="hover:text-white flex items-center gap-1">
+              <AlertTriangle className="w-4 h-4" /> Alerts
+            </Link>
+            <Link to="/evaluation" className="hover:text-white flex items-center gap-1">
+              <BarChart3 className="w-4 h-4" /> Evaluation
             </Link>
           </nav>
         </div>

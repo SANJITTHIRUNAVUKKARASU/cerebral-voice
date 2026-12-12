@@ -19,6 +19,53 @@ class SessionController extends Controller
         return response()->json(['success' => true, 'data' => $sessions]);
     }
 
+    public function show(string $id): JsonResponse
+    {
+        $session = DB::table('sessions')->where('id', $id)->first();
+        if (!$session) {
+            return response()->json(['success' => false, 'message' => 'Session not found'], 404);
+        }
+        $safety = DB::table('safety_states')->where('session_id', $id)->first();
+        $audio = DB::table('audio_assets')->where('session_id', $id)->first();
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'session' => $session,
+                'safety' => $safety,
+                'audio_asset' => $audio,
+            ],
+        ]);
+    }
+
+    public function timeline(string $id): JsonResponse
+    {
+        $predictions = DB::table('affect_predictions')->where('session_id', $id)->orderBy('window_start_ms')->get();
+        $safetyEvents = DB::table('safety_events')->where('session_id', $id)->orderBy('created_at')->get();
+        $actions = DB::table('recommended_actions')->where('session_id', $id)->orderBy('created_at')->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'predictions' => $predictions,
+                'safety_events' => $safetyEvents,
+                'recommended_actions' => $actions,
+            ],
+        ]);
+    }
+
+    public function predictions(string $id): JsonResponse
+    {
+        $predictions = DB::table('affect_predictions')->where('session_id', $id)->orderBy('window_start_ms')->get();
+        return response()->json(['success' => true, 'data' => $predictions]);
+    }
+
+    public function safety(string $id): JsonResponse
+    {
+        $safety = DB::table('safety_states')->where('session_id', $id)->first();
+        $events = DB::table('safety_events')->where('session_id', $id)->orderBy('created_at')->get();
+        return response()->json(['success' => true, 'data' => ['state' => $safety, 'events' => $events]]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([

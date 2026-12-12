@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { AudioUploadCard } from '../components/AudioUploadCard';
 import { LiveMicRecorder } from '../components/LiveMicRecorder';
@@ -74,7 +75,9 @@ export function DashboardPage() {
           <div className="space-y-2 text-sm">
             {sessions.map((s) => (
               <div key={s.id} className="flex items-center justify-between border-b border-slate-800 pb-2">
-                <span className="font-mono">{s.session_code}</span>
+                <Link to={`/sessions/${s.id}`} className="font-mono text-emerald-400 hover:underline">
+                  {s.session_code}
+                </Link>
                 <span className="text-slate-400">{s.input_type}</span>
                 <span>{s.status}</span>
                 <span className="font-semibold text-amber-300">{s.safety_status}</span>
