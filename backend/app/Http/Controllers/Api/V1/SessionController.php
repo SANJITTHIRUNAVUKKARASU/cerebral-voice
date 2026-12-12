@@ -9,6 +9,7 @@ use App\Services\Safety\SafetyKernelService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class SessionController extends Controller
@@ -151,7 +152,7 @@ class SessionController extends Controller
 
         $file = $request->file('audio');
         $storedPath = $file->storeAs('audio', "{$id}.wav");
-        $fullPath = storage_path('app/' . $storedPath);
+        $fullPath = Storage::disk('local')->path($storedPath);
 
         $assetId = (string) Str::uuid();
         DB::table('audio_assets')->insert([
