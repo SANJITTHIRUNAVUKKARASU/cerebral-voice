@@ -41,9 +41,15 @@ class SafetyKernelService
 
             $previousState = $state->current_state;
 
-            // Fail-closed: an existing latch cannot be cleared by AI evaluation
+            // Fail-closed: an existing latch cannot be cleared, and VULNERABLE never auto-downgrades to NORMAL
             $finalLatched = $state->distress_latched || $distressLatched;
-            $finalState = $finalLatched ? 'HUMAN_REVIEW' : $newState;
+            if ($finalLatched) {
+                $finalState = 'HUMAN_REVIEW';
+            } elseif ($previousState === 'VULNERABLE' && $newState === 'NORMAL') {
+                $finalState = 'VULNERABLE';
+            } else {
+                $finalState = $newState;
+            }
 
             DB::table('safety_states')
                 ->where('id', $state->id)

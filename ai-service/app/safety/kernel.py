@@ -59,7 +59,11 @@ def evaluate_safety(
             reason="Elevated vocal distress detected; distress latch engaged.",
         )
 
-    if predicted_state in (AffectStateEnum.STRESSED, AffectStateEnum.ANGRY) or arousal >= 0.60:
+    if (
+        predicted_state in (AffectStateEnum.STRESSED, AffectStateEnum.ANGRY)
+        or arousal >= 0.60
+        or current_state == SafetyStateEnum.VULNERABLE
+    ):
         return SafetyPayload(
             state=SafetyStateEnum.VULNERABLE,
             latched=False,
