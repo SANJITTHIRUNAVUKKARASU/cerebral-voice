@@ -23,4 +23,4 @@ RUN if [ -f composer.lock ]; then composer install --no-interaction --prefer-dis
 COPY . .
 
 EXPOSE 8000
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+CMD ["sh", "-c", "if [ ! -f /var/www/html/artisan ]; then composer create-project laravel/laravel /tmp/laravel-skeleton '^12.0' --no-interaction && cp -rn /tmp/laravel-skeleton/. /var/www/html/ && rm -rf /tmp/laravel-skeleton; fi && composer install --no-interaction --prefer-dist && php artisan key:generate --force || true && php artisan migrate --seed --force || true && php artisan serve --host=0.0.0.0 --port=8000"]
