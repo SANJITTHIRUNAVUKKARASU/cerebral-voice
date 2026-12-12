@@ -1,66 +1,84 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldAlert } from 'lucide-react';
+import { ShieldAlert, Lock } from 'lucide-react';
 import { login } from '../services/api';
 
 export function LoginPage() {
   const [email, setEmail] = useState('supervisor@cerebralvoice.local');
   const [password, setPassword] = useState('password');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
     try {
       await login(email, password);
       navigate('/');
     } catch {
-      setError('Login failed. Check credentials or backend connectivity.');
+      setError('Authentication failed. Verify credentials or backend status.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 p-4">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 space-y-5"
-      >
-        <div className="flex items-center gap-2 text-emerald-400 font-semibold text-xl">
-          <ShieldAlert className="w-6 h-6" />
-          <h1>Cerebral-Voice AI</h1>
+    <div className="min-h-screen flex items-center justify-center bg-slate-950 p-6">
+      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/90 p-8 shadow-2xl space-y-6">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+            <ShieldAlert className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="font-semibold text-lg text-slate-100">Cerebral-Voice AI</h1>
+            <p className="text-xs text-slate-400">Borrower-Protection & Affect Operations</p>
+          </div>
         </div>
-        <p className="text-sm text-slate-400">
-          Sign in to access voice affect sensing and borrower-protection controls.
-        </p>
-        {error && <p className="text-sm text-rose-400">{error}</p>}
-        <div className="space-y-1">
-          <label className="text-xs text-slate-400">Email</label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm"
-            required
-          />
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <p className="text-xs px-3 py-2 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-300">
+              {error}
+            </p>
+          )}
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-slate-300">Operator / Supervisor Email</label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-emerald-500"
+              required
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-slate-300">Password</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-emerald-500"
+              required
+            />
+          </div>
+          <button
+            disabled={loading}
+            type="submit"
+            className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 font-semibold text-sm text-white transition-colors"
+          >
+            {loading ? 'Authenticating...' : 'Sign In to Console'}
+          </button>
+        </form>
+
+        <div className="pt-4 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+          <span className="flex items-center gap-1">
+            <Lock className="w-3 h-3" /> Fail-Closed Kernel Enabled
+          </span>
+          <span>Local MVP · en-IN</span>
         </div>
-        <div className="space-y-1">
-          <label className="text-xs text-slate-400">Password</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm"
-            required
-          />
-        </div>
-        <button
-          type="submit"
-          className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-medium text-sm text-white"
-        >
-          Sign In
-        </button>
-      </form>
+      </div>
     </div>
   );
 }

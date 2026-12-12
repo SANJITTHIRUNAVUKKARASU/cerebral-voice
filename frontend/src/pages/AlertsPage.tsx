@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { acknowledgeHandoff, fetchAlerts } from '../services/api';
 
 export function AlertsPage() {
@@ -20,40 +20,64 @@ export function AlertsPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2 text-amber-300 font-semibold text-lg">
-        <AlertTriangle className="w-5 h-5" />
-        <h1>Flagged Sessions & Human Review Queue</h1>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-xl font-semibold text-slate-100 flex items-center gap-2">
+          <AlertTriangle className="w-5 h-5 text-amber-400" />
+          Safety Alerts & Human-in-the-Loop Queue
+        </h1>
+        <p className="text-xs text-slate-400 mt-1">
+          Sessions flagged as VULNERABLE or HUMAN_REVIEW requiring operator acknowledgement or supervisor release
+        </p>
       </div>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 space-y-3">
+      <div className="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
         {alerts.length === 0 ? (
-          <p className="text-sm text-slate-400">No active alerts or pending handoffs.</p>
+          <div className="p-8 text-center text-sm text-slate-400">
+            No active safety alerts or pending human handoffs.
+          </div>
         ) : (
-          alerts.map((a) => (
-            <div
-              key={a.session_id}
-              className="flex items-center justify-between border-b border-slate-800 pb-3 text-sm"
-            >
-              <div>
-                <Link to={`/sessions/${a.session_id}`} className="font-mono text-emerald-400 hover:underline">
-                  {a.session_code}
-                </Link>
-                <p className="text-xs text-slate-400">{a.latch_reason || a.safety_status}</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-semibold text-amber-300">{a.safety_status}</span>
-                {a.handoff_status === 'pending' && (
-                  <button
-                    onClick={() => handleAck(a.session_id)}
-                    className="px-3 py-1 rounded bg-sky-600 hover:bg-sky-500 text-xs text-white"
-                  >
-                    Acknowledge
-                  </button>
-                )}
-              </div>
-            </div>
-          ))
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-950/70 text-slate-400 uppercase tracking-wider">
+              <tr>
+                <th className="px-5 py-3">Session</th>
+                <th className="px-5 py-3">Safety State</th>
+                <th className="px-5 py-3">Reason</th>
+                <th className="px-5 py-3">Handoff</th>
+                <th className="px-5 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/80">
+              {alerts.map((a) => (
+                <tr key={a.session_id} className="hover:bg-slate-800/30">
+                  <td className="px-5 py-3 font-mono text-emerald-400 font-medium">{a.session_code}</td>
+                  <td className="px-5 py-3">
+                    <span className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold">
+                      {a.safety_status}
+                    </span>
+                  </td>
+                  <td className="px-5 py-3 text-slate-300">{a.latch_reason || 'Distress threshold exceeded'}</td>
+                  <td className="px-5 py-3 text-slate-400">{a.handoff_status || 'unassigned'}</td>
+                  <td className="px-5 py-3 text-right flex items-center justify-end gap-2">
+                    {a.handoff_status === 'pending' && (
+                      <button
+                        onClick={() => handleAck(a.session_id)}
+                        className="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white inline-flex items-center gap-1"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Acknowledge
+                      </button>
+                    )}
+                    <Link
+                      to={`/sessions/${a.session_id}`}
+                      className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 inline-flex items-center gap-1"
+                    >
+                      Forensics <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </div>
     </div>
