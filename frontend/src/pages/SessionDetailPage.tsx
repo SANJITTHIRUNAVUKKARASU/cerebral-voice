@@ -27,6 +27,7 @@ import {
   requestHandoff,
   updateRecommendedActionStatus,
 } from '../services/api';
+import { formatDurationBetween, formatTimestamp } from '../utils/time';
 
 interface WidgetInfo {
   title: string;
@@ -204,7 +205,8 @@ export function SessionDetailPage() {
             Session Forensics · <span className="font-mono text-emerald-400">{detail?.session?.session_code ?? id}</span>
           </h1>
           <p className="text-xs text-slate-400">
-            Input: {detail?.session?.input_type ?? '—'} · Pipeline: {detail?.session?.status ?? '—'} · Language: {detail?.session?.language ?? 'en-IN'}
+            Input: {detail?.session?.input_type ?? '—'} · Pipeline: {detail?.session?.status ?? '—'} · Language:{' '}
+            {detail?.session?.language ?? 'en-IN'} · Created: {formatTimestamp(detail?.session?.created_at)}
           </p>
         </div>
 
@@ -314,14 +316,14 @@ export function SessionDetailPage() {
       </div>
 
       {/* Safety Events & Interactive Recommended Actions */}
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid md:grid-cols-2 gap-6 items-start">
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-3">
           <h2 className="font-semibold text-sm text-slate-100">Append-Only Safety Events</h2>
           {(timeline?.safety_events ?? []).length === 0 ? (
             <p className="text-xs text-slate-400">No safety transitions recorded.</p>
           ) : (
             (timeline?.safety_events ?? []).map((ev: any) => (
-              <div key={ev.id} className="text-xs border-b border-slate-800 pb-2.5 space-y-0.5">
+              <div key={ev.id} className="text-xs border-b border-slate-800 pb-2.5 space-y-1">
                 <div className="flex justify-between font-medium text-slate-200">
                   <span>{ev.event_type}</span>
                   <span className="font-mono text-amber-300">
@@ -329,6 +331,7 @@ export function SessionDetailPage() {
                   </span>
                 </div>
                 <p className="text-slate-400">{ev.reason}</p>
+                <p className="text-[11px] text-slate-500">Timestamp: {formatTimestamp(ev.created_at)}</p>
               </div>
             ))
           )}
@@ -344,41 +347,53 @@ export function SessionDetailPage() {
           {(timeline?.recommended_actions ?? []).length === 0 ? (
             <p className="text-xs text-slate-400">No action directives generated yet.</p>
           ) : (
-            <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+            <div className="space-y-3">
               {(timeline?.recommended_actions ?? []).map((act: any) => (
-                <div key={act.id} className="text-xs border-b border-slate-800 pb-2.5 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <span className="font-mono font-semibold text-emerald-400">{act.action}</span>
-                    <p className="text-slate-400 truncate">{act.reason}</p>
+                <div key={act.id} className="text-xs border-b border-slate-800 pb-2.5 space-y-1.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="font-mono font-semibold text-emerald-400">{act.action}</span>
+                      <p className="text-slate-400">{act.reason}</p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span
+                        className={`px-2 py-0.5 rounded border text-[10px] ${
+                          act.status === 'completed'
+                            ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+                            : act.status === 'acknowledged'
+                              ? 'bg-sky-500/10 text-sky-300 border-sky-500/30'
+                              : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                        }`}
+                      >
+                        {act.status}
+                      </span>
+                      {act.status === 'pending' && (
+                        <button
+                          onClick={() => handleActionStatus(act.id, 'acknowledged')}
+                          className="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[10px]"
+                        >
+                          Acknowledge
+                        </button>
+                      )}
+                      {act.status !== 'completed' && (
+                        <button
+                          onClick={() => handleActionStatus(act.id, 'completed')}
+                          className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px]"
+                        >
+                          Complete
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span
-                      className={`px-2 py-0.5 rounded border text-[10px] ${
-                        act.status === 'completed'
-                          ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-                          : act.status === 'acknowledged'
-                            ? 'bg-sky-500/10 text-sky-300 border-sky-500/30'
-                            : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-                      }`}
-                    >
-                      {act.status}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+                    <span>Created: {formatTimestamp(act.created_at)}</span>
+                    <span>
+                      Duration:{' '}
+                      <strong className="text-slate-300">
+                        {formatDurationBetween(act.created_at, act.status === 'pending' ? null : act.updated_at)}
+                      </strong>
                     </span>
-                    {act.status === 'pending' && (
-                      <button
-                        onClick={() => handleActionStatus(act.id, 'acknowledged')}
-                        className="px-2 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[10px]"
-                      >
-                        Acknowledge
-                      </button>
-                    )}
-                    {act.status !== 'completed' && (
-                      <button
-                        onClick={() => handleActionStatus(act.id, 'completed')}
-                        className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px]"
-                      >
-                        Complete
-                      </button>
-                    )}
+                    {act.status !== 'pending' && <span>Updated: {formatTimestamp(act.updated_at)}</span>}
                   </div>
                 </div>
               ))}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { acknowledgeHandoff, fetchAlerts } from '../services/api';
+import { formatTimestamp } from '../utils/time';
 
 export function AlertsPage() {
   const [alerts, setAlerts] = useState<any[]>([]);
@@ -44,6 +45,7 @@ export function AlertsPage() {
                 <th className="px-5 py-3">Safety State</th>
                 <th className="px-5 py-3">Reason</th>
                 <th className="px-5 py-3">Handoff</th>
+                <th className="px-5 py-3">Requested At</th>
                 <th className="px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -58,6 +60,7 @@ export function AlertsPage() {
                   </td>
                   <td className="px-5 py-3 text-slate-300">{a.latch_reason || 'Distress threshold exceeded'}</td>
                   <td className="px-5 py-3 text-slate-400">{a.handoff_status || 'unassigned'}</td>
+                  <td className="px-5 py-3 text-slate-400 whitespace-nowrap">{formatTimestamp(a.requested_at)}</td>
                   <td className="px-5 py-3 text-right flex items-center justify-end gap-2">
                     {a.handoff_status === 'pending' && (
                       <button

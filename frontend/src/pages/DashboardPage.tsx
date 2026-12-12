@@ -14,6 +14,7 @@ import { Activity, AlertTriangle, ShieldAlert, Radio, ArrowRight, Users } from '
 import { AudioUploadCard } from '../components/AudioUploadCard';
 import { LiveMicRecorder } from '../components/LiveMicRecorder';
 import { fetchDashboardOverview, fetchSessions, fetchUsers } from '../services/api';
+import { formatTimestamp } from '../utils/time';
 import type { DashboardOverview, SafetyState, Session, UserDirectory } from '../types/api';
 
 const SAMPLE_TIMELINE = [
@@ -211,6 +212,7 @@ export function DashboardPage() {
                   <th className="px-5 py-3">Language</th>
                   <th className="px-5 py-3">Pipeline</th>
                   <th className="px-5 py-3">Safety State</th>
+                  <th className="px-5 py-3">Created At</th>
                   <th className="px-5 py-3 text-right">Action</th>
                 </tr>
               </thead>
@@ -231,6 +233,9 @@ export function DashboardPage() {
                       <span className={`px-2 py-0.5 rounded border font-semibold ${SAFETY_BADGE[s.safety_status] ?? SAFETY_BADGE.NORMAL}`}>
                         {s.safety_status}
                       </span>
+                    </td>
+                    <td className="px-5 py-3 text-slate-400 whitespace-nowrap">
+                      {formatTimestamp(s.created_at)}
                     </td>
                     <td className="px-5 py-3 text-right">
                       <Link

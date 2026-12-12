@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Layout } from './components/Layout';
 import { AlertsPage } from './pages/AlertsPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { DocumentationPage } from './pages/DocumentationPage';
 import { EvaluationPage } from './pages/EvaluationPage';
 import { LoginPage } from './pages/LoginPage';
 import { SessionDetailPage } from './pages/SessionDetailPage';
@@ -46,6 +47,7 @@ export function App() {
           <Route path="/sessions/:id" element={<SessionDetailPage />} />
           <Route path="/alerts" element={<AlertsPage />} />
           <Route path="/evaluation" element={<EvaluationPage />} />
+          <Route path="/docs" element={<DocumentationPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
