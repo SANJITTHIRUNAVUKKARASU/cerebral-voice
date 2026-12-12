@@ -1,16 +1,29 @@
+import { useState } from 'react';
 import { Mic, Square, ShieldAlert } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { createSession, getStreamToken } from '../services/api';
 import { useAudioStream } from '../hooks/useAudioStream';
 
 export function LiveMicRecorder() {
   const { isStreaming, error, predictions, start, stop } = useAudioStream();
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
 
   const handleStart = async () => {
-    const session = await createSession('microphone');
-    const token = await getStreamToken(session.id);
-    await start(session.id, token);
+    setLocalError(null);
+    setStarting(true);
+    try {
+      const session = await createSession('microphone');
+      const token = await getStreamToken(session.id);
+      await start(session.id, token);
+    } catch (err) {
+      setLocalError(err instanceof Error ? err.message : 'Could not start live stream');
+    } finally {
+      setStarting(false);
+    }
   };
 
+  const displayError = localError || error;
   const latest = predictions[predictions.length - 1];
 
   return (
@@ -28,10 +41,11 @@ export function LiveMicRecorder() {
 
         {!isStreaming ? (
           <button
+            disabled={starting}
             onClick={handleStart}
-            className="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors"
+            className="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors"
           >
-            <Mic className="w-3.5 h-3.5" /> Start Stream
+            <Mic className="w-3.5 h-3.5" /> {starting ? 'Starting...' : 'Start Stream'}
           </button>
         ) : (
           <button
@@ -43,9 +57,16 @@ export function LiveMicRecorder() {
         )}
       </div>
 
-      {error && (
-        <div className="text-xs px-3 py-2 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-300 flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 shrink-0" /> {error}
+      {displayError && (
+        <div className="text-xs px-3 py-2 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-300 flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 shrink-0" /> {displayError}
+          </span>
+          {displayError.toLowerCase().includes('sign in') && (
+            <Link to="/login" className="underline text-emerald-300 shrink-0">
+              Sign in
+            </Link>
+          )}
         </div>
       )}
 

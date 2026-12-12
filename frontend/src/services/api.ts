@@ -47,6 +47,7 @@ export async function createSession(inputType: 'upload' | 'microphone'): Promise
       metadata: { source: 'web-dashboard' },
     }),
   });
+  if (res.status === 401) throw new Error('Please sign in first to start a session');
   if (!res.ok) throw new Error('Failed to create session');
   const json = await res.json();
   return json.data;
@@ -63,6 +64,7 @@ export async function uploadSessionAudio(sessionId: string, file: File, sampleRa
     headers: getAuthHeaders(),
     body: form,
   });
+  if (res.status === 401) throw new Error('Please sign in first to upload audio');
   if (!res.ok) throw new Error('Failed to upload WAV audio');
 }
 
@@ -71,6 +73,7 @@ export async function getStreamToken(sessionId: string): Promise<string> {
     method: 'POST',
     headers: getAuthHeaders(),
   });
+  if (res.status === 401) throw new Error('Please sign in first to stream audio');
   if (!res.ok) throw new Error('Failed to obtain stream token');
   const json = await res.json();
   return json.data.token;

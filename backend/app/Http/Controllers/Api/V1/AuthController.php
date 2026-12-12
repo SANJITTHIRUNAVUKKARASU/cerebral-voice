@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
@@ -17,14 +17,13 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $user = DB::table('users')->where('email', $credentials['email'])->first();
+        $user = User::where('email', $credentials['email'])->first();
 
         if (!$user || !$user->is_active || !Hash::check($credentials['password'], $user->password)) {
             return response()->json(['success' => false, 'message' => 'Invalid credentials'], 401);
         }
 
-        // Token issuance via Sanctum User model when full Laravel app skeleton is bootstrapped
-        $token = base64_encode($user->id . '|' . hash_hmac('sha256', $user->email, (string) env('APP_KEY', 'local')));
+        $token = $user->createToken('web-dashboard')->plainTextToken;
 
         return response()->json([
             'success' => true,
