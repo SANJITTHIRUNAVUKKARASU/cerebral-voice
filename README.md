@@ -13,9 +13,9 @@
 ## Fresh Machine Setup (From `git clone`)
 
 ### Prerequisites
-- **Git**
-- **Docker Desktop** (Engine running; WSL 2 enabled on Windows)
-- **Node.js 22+** & **Python 3.12+** *(optional, for running local Vitest/Pytest or generating sample WAVs outside Docker)*
+- **Git** & **Docker Desktop** (WSL 2 enabled on Windows). *PostgreSQL 17, Redis 7, PHP 8.3, and Python AI run automatically inside Docker — no separate database or Redis install needed.*
+- **Node.js 22+** & **Python 3.12+** *(optional, for local Vitest/Pytest or generating sample WAVs outside Docker)*.
+- **Windows One-Click Installer**: Run `.\install-prerequisites.bat` or see [docs/prerequisites.md](docs/prerequisites.md) for step-by-step instructions.
 
 ### 1. Clone & Configure
 ```powershell
