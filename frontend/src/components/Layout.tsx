@@ -7,7 +7,10 @@ import {
   BookOpen,
   Terminal,
   Server,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
+import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { clearAuth, getStoredUser } from '../services/api';
 import { BrandLogo } from './BrandLogo';
@@ -25,6 +28,7 @@ export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
   const user = getStoredUser();
+  const [collapsed, setCollapsed] = useState(false);
 
   const handleLogout = () => {
     clearAuth();
@@ -32,21 +36,36 @@ export function Layout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#05080f] text-slate-100 flex">
+    <div className="min-h-screen bg-[#04070d] text-slate-100 flex">
       {/* Sidebar */}
-      <aside className="w-64 shrink-0 border-r border-slate-800/70 bg-[#070b13] flex flex-col justify-between">
+      <aside
+        className={`${
+          collapsed ? 'w-20' : 'w-64'
+        } shrink-0 border-r border-slate-800/70 bg-[#060a12] flex flex-col justify-between relative transition-all duration-200`}
+      >
+        <button
+          type="button"
+          onClick={() => setCollapsed((c) => !c)}
+          aria-label="Toggle sidebar"
+          className="absolute -right-3 top-1/2 -translate-y-1/2 z-20 w-6 h-10 rounded-md bg-[#0b1220] border border-slate-700/80 text-slate-400 hover:text-sky-300 flex items-center justify-center shadow-lg"
+        >
+          {collapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
+        </button>
+
         <div>
-          <div className="px-5 py-6 border-b border-slate-800/60 flex flex-col items-center text-center">
+          <div className="px-4 py-6 border-b border-slate-800/60 flex flex-col items-center text-center">
             <Link to="/" className="flex flex-col items-center gap-2.5 group">
-              <BrandLogo size="lg" />
-              <div>
-                <span className="block font-display font-bold text-xl tracking-widest text-slate-100 group-hover:text-sky-300 transition-colors">
-                  CEREBRAL-VOICE
-                </span>
-                <span className="text-[11px] font-medium text-slate-400">
-                  Borrower Protection Kernel
-                </span>
-              </div>
+              <BrandLogo size={collapsed ? 'sm' : 'lg'} />
+              {!collapsed && (
+                <div>
+                  <span className="block font-display font-bold text-xl tracking-widest text-slate-100 group-hover:text-sky-300 transition-colors">
+                    CEREBRAL-VOICE
+                  </span>
+                  <span className="text-[11px] font-medium text-slate-400">
+                    Borrower Protection Kernel
+                  </span>
+                </div>
+              )}
             </Link>
           </div>
 

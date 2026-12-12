@@ -82,13 +82,13 @@ export function DashboardPage() {
       {/* 4 Cyber-HUD KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Sessions */}
-        <div className="rounded-xl border border-sky-500/40 bg-gradient-to-br from-sky-950/35 via-[#09101c] to-[#060911] p-4 flex items-center justify-between shadow-[0_0_20px_rgba(14,165,233,0.08)]">
+        <div className="hud-chamfer border border-sky-500/45 bg-gradient-to-br from-sky-950/40 via-[#09101c] to-[#060911] p-4 flex items-center justify-between shadow-[0_0_24px_rgba(14,165,233,0.1)]">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-sky-300/90">Total Sessions</p>
             <p className="font-display text-3xl font-bold mt-1 text-sky-300">{overview.total_sessions}</p>
             <p className="text-[11px] text-slate-400 mt-0.5">Consented audio runs</p>
           </div>
-          <svg viewBox="0 0 64 40" className="w-16 h-10 text-sky-400 shrink-0" fill="none">
+          <svg viewBox="0 0 64 40" className="w-16 h-10 text-sky-400 shrink-0 drop-shadow-[0_0_8px_rgba(56,189,248,0.6)]" fill="none">
             <path
               d="M2 22 H14 L20 10 L26 32 L32 6 L38 30 L44 16 L48 22 H62"
               stroke="currentColor"
@@ -100,37 +100,37 @@ export function DashboardPage() {
         </div>
 
         {/* Flagged Sessions */}
-        <div className="rounded-xl border border-amber-500/40 bg-gradient-to-br from-amber-950/30 via-[#0e1018] to-[#060911] p-4 flex items-center justify-between shadow-[0_0_20px_rgba(245,158,11,0.08)]">
+        <div className="hud-chamfer border border-amber-500/45 bg-gradient-to-br from-amber-950/35 via-[#0e1018] to-[#060911] p-4 flex items-center justify-between shadow-[0_0_24px_rgba(245,158,11,0.1)]">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-300/90">Flagged Sessions</p>
             <p className="font-display text-3xl font-bold mt-1 text-amber-300">{overview.flagged_sessions}</p>
             <p className="text-[11px] text-slate-400 mt-0.5">VULNERABLE + HUMAN_REVIEW</p>
           </div>
-          <div className="p-2.5 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-400">
+          <div className="p-2.5 rounded-full border border-amber-500/45 bg-amber-500/10 text-amber-400 drop-shadow-[0_0_8px_rgba(245,158,11,0.45)]">
             <AlertTriangle className="w-6 h-6" />
           </div>
         </div>
 
         {/* Human Reviews */}
-        <div className="rounded-xl border border-rose-500/45 bg-gradient-to-br from-rose-950/30 via-[#120b14] to-[#060911] p-4 flex items-center justify-between shadow-[0_0_20px_rgba(244,63,94,0.08)]">
+        <div className="hud-chamfer border border-rose-500/45 bg-gradient-to-br from-rose-950/35 via-[#120b14] to-[#060911] p-4 flex items-center justify-between shadow-[0_0_24px_rgba(244,63,94,0.1)]">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-rose-300/90">Human Reviews</p>
             <p className="font-display text-3xl font-bold mt-1 text-rose-400">{overview.human_reviews}</p>
             <p className="text-[11px] text-slate-400 mt-0.5">Distress latch active</p>
           </div>
-          <div className="p-2.5 rounded-full border border-rose-500/40 bg-rose-500/10 text-rose-400">
+          <div className="p-2.5 rounded-full border border-rose-500/45 bg-rose-500/10 text-rose-400 drop-shadow-[0_0_8px_rgba(244,63,94,0.45)]">
             <ShieldAlert className="w-6 h-6" />
           </div>
         </div>
 
         {/* Active Pipelines */}
-        <div className="rounded-xl border border-cyan-500/40 bg-gradient-to-br from-cyan-950/30 via-[#09111a] to-[#060911] p-4 flex items-center justify-between shadow-[0_0_20px_rgba(6,182,212,0.08)]">
+        <div className="hud-chamfer border border-cyan-500/45 bg-gradient-to-br from-cyan-950/35 via-[#09111a] to-[#060911] p-4 flex items-center justify-between shadow-[0_0_24px_rgba(6,182,212,0.1)]">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-cyan-300/90">Active Pipelines</p>
             <p className="font-display text-3xl font-bold mt-1 text-cyan-300">{overview.active_sessions}</p>
             <p className="text-[11px] text-slate-400 mt-0.5">Queued / Processing</p>
           </div>
-          <svg viewBox="0 0 48 48" className="w-12 h-12 text-cyan-400 shrink-0" fill="none">
+          <svg viewBox="0 0 48 48" className="w-12 h-12 text-cyan-400 shrink-0 drop-shadow-[0_0_8px_rgba(34,211,238,0.5)]" fill="none">
             <circle cx="24" cy="24" r="19" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.5" />
             <circle cx="24" cy="24" r="12" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.5" />
             <circle cx="24" cy="24" r="4" fill="currentColor" />

@@ -121,21 +121,35 @@ export function LiveMicRecorder({ onUpdated }: { onUpdated?: () => void }) {
           </div>
         </div>
 
-        <div className="h-16 flex items-center gap-1 px-1 relative bg-[linear-gradient(to_right,rgba(30,41,59,0.25)_1px,transparent_1px),linear-gradient(to_bottom,rgba(30,41,59,0.25)_1px,transparent_1px)] bg-[size:16px_16px] rounded">
-          <div className="absolute inset-x-0 top-1/2 h-px bg-sky-500/20" />
-          {waveform.map((heightPct, idx) => (
-            <div
-              key={idx}
-              className={`flex-1 rounded-full transition-all duration-75 ${
-                isStreaming
-                  ? latest?.latched
-                    ? 'bg-rose-400 shadow-[0_0_6px_rgba(244,63,94,0.6)]'
-                    : 'bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.5)]'
-                  : 'bg-sky-900/50'
-              }`}
-              style={{ height: `${Math.max(10, heightPct)}%` }}
-            />
-          ))}
+        <div className="h-16 flex items-center justify-between gap-[3px] px-2 relative bg-[linear-gradient(to_right,rgba(30,41,59,0.22)_1px,transparent_1px),linear-gradient(to_bottom,rgba(30,41,59,0.22)_1px,transparent_1px)] bg-[size:14px_14px] rounded overflow-hidden">
+          <div className="absolute inset-x-0 top-1/2 h-px bg-sky-400/35" />
+          {waveform.map((heightPct, idx) => {
+            const sym = isStreaming ? Math.max(12, heightPct) : Math.max(10, Math.round(18 + Math.sin(idx * 0.7) * 14));
+            return (
+              <div key={idx} className="flex-1 h-full flex flex-col items-center justify-center gap-[1px]">
+                <div
+                  className={`w-full rounded-t-full transition-all duration-75 ${
+                    isStreaming
+                      ? latest?.latched
+                        ? 'bg-rose-400 shadow-[0_0_6px_rgba(244,63,94,0.65)]'
+                        : 'bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.55)]'
+                      : 'bg-sky-500/35'
+                  }`}
+                  style={{ height: `${sym / 2}%` }}
+                />
+                <div
+                  className={`w-full rounded-b-full transition-all duration-75 ${
+                    isStreaming
+                      ? latest?.latched
+                        ? 'bg-rose-500/70'
+                        : 'bg-cyan-400/70'
+                      : 'bg-sky-500/20'
+                  }`}
+                  style={{ height: `${sym / 2}%` }}
+                />
+              </div>
+            );
+          })}
         </div>
       </div>
 
