@@ -8,28 +8,51 @@
 - **Backend (`backend/`)**: Laravel 12 + PHP 8.3+ + PostgreSQL 17 + Redis 7 + Laravel Reverb (ports `8000`, `8080`)
 - **AI Service (`ai-service/`)**: Python 3.12 + FastAPI + PyTorch (CPU) / WavLM-Base+ / openSMILE eGeMAPS / ONNX Runtime (port `8001`)
 
-## Quick Start
+---
 
-### First-Time Online Build
+## Fresh Machine Setup (From `git clone`)
+
+### Prerequisites
+- **Git**
+- **Docker Desktop** (Engine running; WSL 2 enabled on Windows)
+- **Node.js 22+** & **Python 3.12+** *(optional, for running local Vitest/Pytest or generating sample WAVs outside Docker)*
+
+### 1. Clone & Configure
 ```powershell
+git clone https://github.com/Sujeesh335/cerebral-voice.git C:\cerebralvoice
 cd C:\cerebralvoice
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-docker compose build --progress=plain
-docker compose up -d
-docker compose logs -f backend   # Wait until "Server running on [http://0.0.0.0:8000]"
+copy .env.example .env
 ```
 
-### Offline Daily Start / Stop
+### 2. One-Time Online Build, Bootstrap & Database Seed
 ```powershell
-# Start (offline)
+docker compose build --progress=plain
+docker compose up -d
+docker compose logs -f backend   # Wait for "Server running on [http://0.0.0.0:8000]", then press Ctrl+C
+docker compose exec backend php artisan migrate:fresh --seed --force
+```
+
+### 3. Generate Synthetic Category Demo WAVs *(Optional)*
+```powershell
+cd C:\cerebralvoice\ai-service
+python -m venv .venv
+.\.venv\Scripts\pip.exe install fastapi "uvicorn[standard]" pydantic pydantic-settings PyJWT httpx python-multipart numpy scipy soundfile pytest hypothesis
+.\.venv\Scripts\python.exe scripts\generate_sample_wav.py
+```
+
+### 4. Daily Start / Stop (100% Offline)
+```powershell
+# Start offline & print URLs
+cd C:\cerebralvoice
 .\start.ps1
-# or: docker compose up -d
 
 # Stop
 docker compose down
 ```
 
-## Service URLs & Default Login
+---
+
+## Service URLs & Seeded Accounts
 
 | Service | URL |
 | --- | --- |
@@ -39,8 +62,12 @@ docker compose down
 | Python AI Health Check | `http://localhost:8001/health` |
 | Laravel Reverb WebSocket | `ws://localhost:8080` |
 
-- **Default Login**: `supervisor@cerebralvoice.local` / `password`
-- **Sample WAVs**: `storage/samples/sample_16k_calm.wav` and `storage/samples/sample_8k_telephony.wav`
+- **Seeded Accounts** (password: `password`):
+  - `admin@cerebralvoice.local` (`admin`)
+  - `supervisor@cerebralvoice.local` (`supervisor`)
+  - `analyst@cerebralvoice.local` (`analyst`)
+  - `operator@cerebralvoice.local` (`operator`)
+- **Sample WAVs**: `storage/samples/demo_calm_normal.wav`, `demo_stressed_vulnerable.wav`, `demo_angry_vulnerable.wav`, `demo_distressed_panic_latch.wav`, `demo_telephony_8k_distressed.wav`
 
 ## Standardized Contracts
 

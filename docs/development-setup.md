@@ -1,39 +1,55 @@
-# Local Development Setup
+# Local Development Setup (Fresh Machine from Git)
 
 ## Prerequisites
 
 - **Git**
-- **Node.js 22+** and **npm**
-- **Python 3.12+** (currently verified on Python 3.13 locally; Docker uses Python 3.12)
-- **Docker Desktop** (for running PostgreSQL 17, Redis 7, Laravel 12 + PHP 8.3, Reverb, and Queue Worker)
+- **Docker Desktop** (for PostgreSQL 17, Redis 7, Laravel 12 + PHP 8.3, Reverb, Queue, Python 3.12 AI Service, and React)
+- **Node.js 22+** and **npm** (for local frontend tests/build)
+- **Python 3.12+** (for local `pytest` and sample WAV generation)
 
-## Local Verification (Without Docker)
+---
 
-### 1. Python AI Service (`ai-service/`)
+## Step-by-Step Fresh Setup
+
+### 1. Clone Repository
 ```powershell
-cd ai-service
-.\.venv\Scripts\activate
-uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
+git clone https://github.com/Sujeesh335/cerebral-voice.git C:\cerebralvoice
+cd C:\cerebralvoice
+copy .env.example .env
 ```
-Run tests:
+
+### 2. Build & Start All 7 Docker Containers (One-Time Online)
 ```powershell
+docker compose build --progress=plain
+docker compose up -d
+docker compose logs -f backend
+```
+Wait until `backend` prints `Server running on [http://0.0.0.0:8000]`, press `Ctrl+C`, then run:
+```powershell
+docker compose exec backend php artisan migrate:fresh --seed --force
+```
+
+### 3. Local Test Environments (Optional)
+
+#### Python AI Service (`ai-service/`)
+```powershell
+cd C:\cerebralvoice\ai-service
+python -m venv .venv
+.\.venv\Scripts\pip.exe install fastapi "uvicorn[standard]" pydantic pydantic-settings PyJWT httpx python-multipart numpy scipy soundfile pytest hypothesis
+.\.venv\Scripts\python.exe scripts\generate_sample_wav.py
 .\.venv\Scripts\pytest.exe -v
 ```
 
-### 2. React Frontend (`frontend/`)
+#### React Frontend (`frontend/`)
 ```powershell
-cd frontend
-npm run dev
-```
-Run tests & build:
-```powershell
+cd C:\cerebralvoice\frontend
+npm install
 npm test -- --run
 npm run build
 ```
 
-### 3. Full Stack via Docker Compose
+### 4. Subsequent Offline Restarts
 ```powershell
-cp .env.example .env
-docker compose up --build -d
-docker compose exec backend php artisan migrate --force
+cd C:\cerebralvoice
+.\start.ps1
 ```

@@ -179,6 +179,28 @@ export function DocumentationPage() {
           <strong className="text-amber-300">DEGRADED</strong> and lets you flush it with one click.
         </p>
       </div>
+
+      {/* Fresh Machine Setup from Git */}
+      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-3 text-xs">
+        <h2 className="font-semibold text-sm text-slate-100 flex items-center gap-2">
+          <BookOpen className="w-4 h-4 text-emerald-400" /> 6. Fresh Machine Setup (From <code>git clone</code>)
+        </h2>
+        <p className="text-slate-400">
+          Prerequisites on a new computer: <strong>Git</strong>, <strong>Docker Desktop</strong> (with WSL 2 on Windows), and optionally <strong>Node.js 22+</strong> &amp; <strong>Python 3.12+</strong>.
+        </p>
+        <pre className="rounded-lg bg-slate-950 border border-slate-800 p-4 text-[11px] font-mono text-emerald-300 overflow-x-auto leading-relaxed">{`# 1. Clone & configure
+git clone https://github.com/Sujeesh335/cerebral-voice.git C:\\cerebralvoice
+cd C:\\cerebralvoice
+copy .env.example .env
+
+# 2. One-time online Docker build & Laravel bootstrap
+docker compose build --progress=plain
+docker compose up -d
+docker compose exec backend php artisan migrate:fresh --seed --force
+
+# 3. Daily offline start
+.\\start.ps1`}</pre>
+      </div>
     </div>
   );
 }
