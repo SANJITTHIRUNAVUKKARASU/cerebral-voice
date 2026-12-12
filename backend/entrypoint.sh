@@ -30,4 +30,5 @@ fi
 
 php artisan key:generate --force || true
 php artisan migrate --seed --force || true
+export PHP_CLI_SERVER_WORKERS=4
 exec php artisan serve --host=0.0.0.0 --port=8000

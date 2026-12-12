@@ -27,6 +27,7 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/var/www/html
+      - /var/www/html/vendor
       - ./storage:/storage
     env_file:
       - .env.example
@@ -50,6 +51,7 @@ services:
     command: php artisan queue:work redis --sleep=1 --tries=3 --timeout=120
     volumes:
       - ./backend:/var/www/html
+      - /var/www/html/vendor
       - ./storage:/storage
     env_file:
       - .env.example
@@ -72,6 +74,7 @@ services:
       - "8080:8080"
     volumes:
       - ./backend:/var/www/html
+      - /var/www/html/vendor
     env_file:
       - .env.example
     depends_on:
