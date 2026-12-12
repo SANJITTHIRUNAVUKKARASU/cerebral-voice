@@ -25,7 +25,7 @@ if [ ! -d /var/www/html/vendor ]; then
 fi
 
 if [ ! -f /var/www/html/.env ]; then
-  cp /var/www/html/.env.example /var/www/html/.env 2>/dev/null || touch /var/www/html/.env
+  touch /var/www/html/.env
 fi
 
 php artisan key:generate --force || true
