@@ -342,7 +342,11 @@ export function SessionDetailPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
                 <XAxis type="number" allowDecimals={false} stroke="#64748b" fontSize={11} />
                 <YAxis type="category" dataKey="name" stroke="#cbd5e1" fontSize={12} width={78} />
-                <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', fontSize: '12px' }} />
+                <Tooltip
+                  cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }}
+                  contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', fontSize: '12px', color: '#f8fafc' }}
+                  itemStyle={{ color: '#38bdf8' }}
+                />
                 <Bar dataKey="count" radius={[0, 6, 6, 0]}>
                   {['#10b981', '#f59e0b', '#f97316', '#f43f5e'].map((c, idx) => (
                     <Cell key={idx} fill={c} />
