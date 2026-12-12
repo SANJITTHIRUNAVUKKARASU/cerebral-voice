@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
     {
         $users = [
             ['email' => 'admin@cerebralvoice.local', 'name' => 'System Admin', 'role' => 'admin'],
-            ['email' => 'supervisor@cerebralvoice.local', 'name' => 'Supervisor Demo', 'role' => 'supervisor'],
+            ['email' => 'supervisor@cerebralvoice.local', 'name' => 'Supervisor', 'role' => 'supervisor'],
             ['email' => 'analyst@cerebralvoice.local', 'name' => 'Risk Analyst', 'role' => 'analyst'],
             ['email' => 'operator@cerebralvoice.local', 'name' => 'Collection Operator', 'role' => 'operator'],
         ];

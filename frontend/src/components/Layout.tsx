@@ -102,7 +102,6 @@ export function Layout() {
             </span>
           </div>
           <div className="flex items-center gap-3 text-xs">
-            {user && <span className="text-slate-300 hidden sm:inline">{user.name}</span>}
             <span className="px-2.5 py-1 rounded-md bg-slate-800 text-emerald-300 border border-slate-700 capitalize font-medium">
               Role: {user?.role ?? 'Operator'}
             </span>

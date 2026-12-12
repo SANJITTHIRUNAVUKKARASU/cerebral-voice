@@ -44,9 +44,9 @@ export function LoginPage() {
           </div>
         </div>
 
-        {/* Quick Role Switcher for Local MVP Testing */}
+        {/* Quick Role Switcher */}
         <div className="space-y-1.5">
-          <span className="text-[11px] text-slate-400">Select Enterprise Role (local demo):</span>
+          <span className="text-[11px] text-slate-400">Select Enterprise Role:</span>
           <div className="grid grid-cols-4 gap-1.5">
             {DEMO_ROLES.map((r) => (
               <button
