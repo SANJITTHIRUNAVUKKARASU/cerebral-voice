@@ -1,4 +1,4 @@
-# Cerebral-Voice AI
+# Cerebral-Voice
 
 **Content-Invariant Voice Affect Sensing with a Fail-Closed Borrower-Protection Kernel**
 
@@ -32,15 +32,7 @@ docker compose logs -f backend   # Wait for "Server running on [http://0.0.0.0:8
 docker compose exec backend php artisan migrate:fresh --seed --force
 ```
 
-### 3. Generate Synthetic Category Demo WAVs *(Optional)*
-```powershell
-cd C:\cerebralvoice\ai-service
-python -m venv .venv
-.\.venv\Scripts\pip.exe install fastapi "uvicorn[standard]" pydantic pydantic-settings PyJWT httpx python-multipart numpy scipy soundfile pytest hypothesis
-.\.venv\Scripts\python.exe scripts\generate_sample_wav.py
-```
-
-### 4. Daily Start / Stop (100% Offline)
+### 3. Daily Start / Stop (100% Offline)
 ```powershell
 # Start offline & print URLs
 cd C:\cerebralvoice
@@ -67,7 +59,58 @@ docker compose down
   - `supervisor@cerebralvoice.local` (`supervisor`)
   - `analyst@cerebralvoice.local` (`analyst`)
   - `operator@cerebralvoice.local` (`operator`)
-- **Sample WAVs**: `storage/samples/demo_calm_normal.wav`, `demo_stressed_vulnerable.wav`, `demo_angry_vulnerable.wav`, `demo_distressed_panic_latch.wav`, `demo_telephony_8k_distressed.wav`
+
+---
+
+## Step-by-Step Demo Walkthrough
+
+1. **Sign In**: Open `http://localhost:5173/login`, select **Supervisor** (`supervisor@cerebralvoice.local` / `password`), and click **Sign In to Console**.
+2. **Demonstrate Normal Flow**: In **Batch Recording Upload** (`16 kHz`), upload `storage/samples/demo_calm_normal.wav`. It processes automatically to `completed` with safety state `NORMAL` (`CONTINUE` allowed).
+3. **Demonstrate Vocal Stress / Anger**: Upload `storage/samples/demo_angry_vulnerable.wav` (`16 kHz`). Safety state transitions monotonically to `VULNERABLE` (`CONTINUE` restricted).
+4. **Demonstrate Fail-Closed Distress Latch & Telephony**:
+   - Upload `storage/samples/demo_distressed_panic_latch.wav` (`16 kHz`) or `storage/samples/demo_telephony_8k_distressed.wav` (`8 kHz`).
+   - Safety state latches into `HUMAN_REVIEW` (`CONTINUE` strictly blocked).
+5. **Inspect Session Forensics**: Click **Inspect ->** on any session to view the 6 factor KPI widgets (with `(i)` calculation modals), **Arousal & Valence Timeline**, **Emotion Breakdown**, **Call Risk Strip**, **Append-Only Safety Events**, and interactive **Recommended Actions** (`Acknowledge` / `Complete`).
+6. **Human Handoff & Authorized Latch Release**: Click **Request Handoff** or **Release Latch** to open the custom audit confirmation modal, then check **Safety Alerts & Handoff** (`/alerts`).
+7. **Live Microphone Stream**: Click **Start Live Stream** to view the mirrored 24-bar voice waveform, VU meter, live `arousal`/`valence`/`safety` pills, and 4-class probability bars.
+8. **Governance, Health & Troubleshooting**: Show **Model Governance** (`/evaluation`), **System Status** (`/status`), **Documentation & FAQ** (`/docs`), and **Debug & Commands** (`/debug`).
+
+---
+
+## Reproduction of Every Reported Number
+
+### 1. Synthetic Category Demo WAVs (`storage/samples/`)
+```powershell
+cd C:\cerebralvoice\ai-service
+.\.venv\Scripts\python.exe scripts\generate_sample_wav.py
+```
+Produces 5 deterministic WAVs (`demo_calm_normal.wav`, `demo_stressed_vulnerable.wav`, `demo_angry_vulnerable.wav`, `demo_distressed_panic_latch.wav`, `demo_telephony_8k_distressed.wav`).
+
+### 2. Datasets, Manifest (`6,004` Utterances) & Evaluation Benchmarks
+Place **CREMA-D** (`7,442` WAVs in `ai-service/datasets/cremad/`) and **RAVDESS** (`1,440` WAVs in `ai-service/datasets/ravdess/`), then run:
+```powershell
+cd C:\cerebralvoice\ai-service
+.\.venv\Scripts\python.exe -m scripts.generate_roleplay_dataset
+.\.venv\Scripts\python.exe -m training.build_manifest
+.\.venv\Scripts\python.exe -m training.train_and_eval_datasets
+```
+Reproduces `ai-service/datasets/manifest.csv` (**6,004** speaker-disjoint utterances: `3,887` train / `1,013` test) and writes `storage/models/evaluation_report.json`:
+- **Macro-F1**: `0.4444`
+- **Arousal MAE / CCC**: `0.164` / `0.3762`
+- **Valence MAE / CCC**: `0.2798` / `0.3198`
+- **Matched-Text Delta**: `0.2805`
+- **p95 Latency**: `0.0572 ms`
+
+### 3. Automated Test Suites
+```powershell
+# Python AI & Fail-Closed Safety Kernel (10/10 tests)
+cd C:\cerebralvoice\ai-service; .\.venv\Scripts\pytest.exe -v
+
+# React Frontend (2/2 tests + TypeScript production build)
+cd C:\cerebralvoice\frontend; npm test -- --run; npm run build
+```
+
+---
 
 ## Standardized Contracts
 
