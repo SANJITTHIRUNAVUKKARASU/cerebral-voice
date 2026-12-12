@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { ShieldAlert, CheckCircle2 } from 'lucide-react';
+import { useReverbSession } from '../hooks/useReverbSession';
 import {
   fetchSessionDetail,
   fetchSessionTimeline,
@@ -15,15 +16,17 @@ export function SessionDetailPage() {
   const [timeline, setTimeline] = useState<any>(null);
   const [message, setMessage] = useState('');
 
-  const load = () => {
+  const load = useCallback(() => {
     if (!id) return;
     fetchSessionDetail(id).then(setDetail).catch(() => {});
     fetchSessionTimeline(id).then(setTimeline).catch(() => {});
-  };
+  }, [id]);
 
   useEffect(() => {
     load();
-  }, [id]);
+  }, [load]);
+
+  useReverbSession(id, load);
 
   const handleHandoff = async () => {
     if (!id) return;
