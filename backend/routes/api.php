@@ -15,6 +15,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
+        Route::get('/users', [AuthController::class, 'users']);
         Route::get('/dashboard/overview', [DashboardController::class, 'overview']);
 
         Route::get('/sessions', [SessionController::class, 'index']);

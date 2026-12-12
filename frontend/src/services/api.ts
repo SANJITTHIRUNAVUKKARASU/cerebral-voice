@@ -1,4 +1,4 @@
-import type { DashboardOverview, Session } from '../types/api';
+import type { AuthUser, DashboardOverview, Session, UserDirectory } from '../types/api';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
 
@@ -10,7 +10,21 @@ function getAuthHeaders(): HeadersInit {
   };
 }
 
-export async function login(email: string, password: string): Promise<{ token: string; user: { name: string; role: string } }> {
+export function getStoredUser(): AuthUser | null {
+  try {
+    const raw = localStorage.getItem('cv_auth_user');
+    return raw ? (JSON.parse(raw) as AuthUser) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearAuth(): void {
+  localStorage.removeItem('cv_auth_token');
+  localStorage.removeItem('cv_auth_user');
+}
+
+export async function login(email: string, password: string): Promise<{ token: string; user: AuthUser }> {
   const res = await fetch(`${API_BASE}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -20,6 +34,14 @@ export async function login(email: string, password: string): Promise<{ token: s
   if (!res.ok) throw new Error('Invalid credentials');
   const json = await res.json();
   localStorage.setItem('cv_auth_token', json.data.token);
+  localStorage.setItem('cv_auth_user', JSON.stringify(json.data.user));
+  return json.data;
+}
+
+export async function fetchUsers(): Promise<UserDirectory> {
+  const res = await fetch(`${API_BASE}/users`, { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error('Failed to load users');
+  const json = await res.json();
   return json.data;
 }
 

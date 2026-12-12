@@ -49,4 +49,22 @@ class AuthController extends Controller
         $request->user()?->currentAccessToken()?->delete();
         return response()->json(['success' => true, 'message' => 'Logged out']);
     }
+
+    public function users(): JsonResponse
+    {
+        $users = User::select(['id', 'name', 'email', 'role', 'is_active', 'created_at'])
+            ->orderBy('id')
+            ->get();
+
+        $byRole = $users->groupBy('role')->map->count();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'total' => $users->count(),
+                'by_role' => $byRole,
+                'users' => $users,
+            ],
+        ]);
+    }
 }

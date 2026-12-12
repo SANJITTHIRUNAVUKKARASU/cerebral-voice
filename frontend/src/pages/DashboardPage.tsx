@@ -10,11 +10,11 @@ import {
   ReferenceLine,
   CartesianGrid,
 } from 'recharts';
-import { Activity, AlertTriangle, ShieldAlert, Radio, ArrowRight } from 'lucide-react';
+import { Activity, AlertTriangle, ShieldAlert, Radio, ArrowRight, Users } from 'lucide-react';
 import { AudioUploadCard } from '../components/AudioUploadCard';
 import { LiveMicRecorder } from '../components/LiveMicRecorder';
-import { fetchDashboardOverview, fetchSessions } from '../services/api';
-import type { DashboardOverview, SafetyState, Session } from '../types/api';
+import { fetchDashboardOverview, fetchSessions, fetchUsers } from '../services/api';
+import type { DashboardOverview, SafetyState, Session, UserDirectory } from '../types/api';
 
 const SAMPLE_TIMELINE = [
   { time: '0.0s', arousal: 0.22, valence: 0.18 },
@@ -39,11 +39,13 @@ export function DashboardPage() {
     active_sessions: 0,
   });
   const [sessions, setSessions] = useState<Session[]>([]);
+  const [userDir, setUserDir] = useState<UserDirectory | null>(null);
   const [filter, setFilter] = useState<'ALL' | SafetyState>('ALL');
 
   const load = () => {
     fetchDashboardOverview().then(setOverview).catch(() => {});
     fetchSessions().then(setSessions).catch(() => {});
+    fetchUsers().then(setUserDir).catch(() => {});
   };
 
   useEffect(() => {
@@ -242,6 +244,44 @@ export function DashboardPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+      </div>
+
+      {/* Authorized Team & Role Directory */}
+      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Users className="w-4 h-4 text-emerald-400" />
+            <h2 className="font-semibold text-sm text-slate-100">
+              Authorized Team & Role Directory ({userDir?.total ?? 0} Users)
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            {(['admin', 'supervisor', 'analyst', 'operator'] as const).map((role) => (
+              <span
+                key={role}
+                className="px-2.5 py-1 rounded-md bg-slate-950 border border-slate-800 text-slate-300 capitalize"
+              >
+                {role}: <strong className="text-emerald-400">{userDir?.by_role?.[role] ?? 0}</strong>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {userDir?.users && userDir.users.length > 0 && (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {userDir.users.map((u) => (
+              <div key={u.id} className="rounded-lg bg-slate-950/70 border border-slate-800 p-3 text-xs space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-slate-100">{u.name}</span>
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 capitalize text-[10px]">
+                    {u.role}
+                  </span>
+                </div>
+                <p className="text-slate-400 truncate">{u.email}</p>
+              </div>
+            ))}
           </div>
         )}
       </div>

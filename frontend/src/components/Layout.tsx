@@ -8,6 +8,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { clearAuth, getStoredUser } from '../services/api';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Operations Overview', icon: Activity },
@@ -18,9 +19,10 @@ const NAV_ITEMS = [
 export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const user = getStoredUser();
 
   const handleLogout = () => {
-    localStorage.removeItem('cv_auth_token');
+    clearAuth();
     navigate('/login');
   };
 
@@ -98,8 +100,9 @@ export function Layout() {
             </span>
           </div>
           <div className="flex items-center gap-3 text-xs">
-            <span className="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
-              Role: Supervisor
+            {user && <span className="text-slate-300 hidden sm:inline">{user.name}</span>}
+            <span className="px-2.5 py-1 rounded-md bg-slate-800 text-emerald-300 border border-slate-700 capitalize font-medium">
+              Role: {user?.role ?? 'Operator'}
             </span>
           </div>
         </header>
