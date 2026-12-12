@@ -166,7 +166,7 @@ class SessionController extends Controller
         ]);
 
         DB::table('sessions')->where('id', $id)->update(['status' => 'queued', 'updated_at' => now()]);
-        ProcessAudioJob::dispatch($id, $fullPath);
+        ProcessAudioJob::dispatchAfterResponse($id, $fullPath);
 
         return response()->json([
             'success' => true,

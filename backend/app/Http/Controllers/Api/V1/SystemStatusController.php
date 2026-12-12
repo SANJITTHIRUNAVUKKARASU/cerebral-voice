@@ -166,6 +166,12 @@ class SystemStatusController extends Controller
             }
         }
 
+        try {
+            Redis::connection()->del('queues:default');
+        } catch (Throwable $e) {
+            // ignore
+        }
+
         return response()->json([
             'success' => true,
             'data' => ['processed_count' => $processed],
