@@ -4,7 +4,7 @@ set -e
 if [ ! -f /var/www/html/artisan ]; then
   echo "Bootstrapping Laravel 12 skeleton..."
   rm -rf /tmp/laravel-skeleton
-  composer create-project laravel/laravel /tmp/laravel-skeleton "^12.0" --no-interaction --no-install
+  composer create-project laravel/laravel /tmp/laravel-skeleton "^12.0" --no-interaction --no-install --no-scripts
   rm -f /tmp/laravel-skeleton/database/migrations/0001_01_01_000000_create_users_table.php
   php -r '
     $it = new RecursiveIteratorIterator(
