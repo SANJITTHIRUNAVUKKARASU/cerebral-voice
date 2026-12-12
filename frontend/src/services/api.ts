@@ -15,6 +15,7 @@ export async function login(email: string, password: string): Promise<{ token: s
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ email, password }),
+    signal: AbortSignal.timeout(10000),
   });
   if (!res.ok) throw new Error('Invalid credentials');
   const json = await res.json();
