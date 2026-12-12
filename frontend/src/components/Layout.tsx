@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   BookOpen,
   Terminal,
+  Server,
 } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { clearAuth, getStoredUser } from '../services/api';
@@ -16,6 +17,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Operations Overview', icon: Activity },
   { to: '/alerts', label: 'Safety Alerts & Handoff', icon: AlertTriangle },
   { to: '/evaluation', label: 'Model Governance', icon: BarChart3 },
+  { to: '/status', label: 'System Status', icon: Server },
   { to: '/docs', label: 'Documentation & FAQ', icon: BookOpen },
   { to: '/debug', label: 'Debug & Commands', icon: Terminal },
 ];

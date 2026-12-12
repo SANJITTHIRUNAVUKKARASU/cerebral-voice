@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\HandoffController;
 use App\Http\Controllers\Api\V1\InternalEventController;
 use App\Http\Controllers\Api\V1\ModelEvaluationController;
 use App\Http\Controllers\Api\V1\SessionController;
+use App\Http\Controllers\Api\V1\SystemStatusController;
 use App\Http\Middleware\VerifyInternalSignature;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/alerts', [HandoffController::class, 'alerts']);
         Route::get('/models', [ModelEvaluationController::class, 'models']);
         Route::get('/evaluation/summary', [ModelEvaluationController::class, 'summary']);
+        Route::get('/system/status', [SystemStatusController::class, 'status']);
+        Route::post('/system/process-queue', [SystemStatusController::class, 'processQueue']);
     });
 });
 

@@ -181,3 +181,20 @@ export async function fetchEvaluationSummary(): Promise<any> {
   const json = await res.json();
   return json.data;
 }
+
+export async function fetchSystemStatus(): Promise<any> {
+  const res = await fetch(`${API_BASE}/system/status`, { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error('Failed to load system status');
+  const json = await res.json();
+  return json.data;
+}
+
+export async function processQueuedSessions(): Promise<{ processed_count: number }> {
+  const res = await fetch(`${API_BASE}/system/process-queue`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error('Failed to process queued sessions');
+  const json = await res.json();
+  return json.data;
+}

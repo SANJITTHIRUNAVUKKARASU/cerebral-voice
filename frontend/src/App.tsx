@@ -8,6 +8,7 @@ import { DocumentationPage } from './pages/DocumentationPage';
 import { EvaluationPage } from './pages/EvaluationPage';
 import { LoginPage } from './pages/LoginPage';
 import { SessionDetailPage } from './pages/SessionDetailPage';
+import { SystemStatusPage } from './pages/SystemStatusPage';
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const token = localStorage.getItem('cv_auth_token');
@@ -48,6 +49,7 @@ export function App() {
           <Route path="/sessions/:id" element={<SessionDetailPage />} />
           <Route path="/alerts" element={<AlertsPage />} />
           <Route path="/evaluation" element={<EvaluationPage />} />
+          <Route path="/status" element={<SystemStatusPage />} />
           <Route path="/docs" element={<DocumentationPage />} />
           <Route path="/debug" element={<DebugPlaybookPage />} />
         </Route>
