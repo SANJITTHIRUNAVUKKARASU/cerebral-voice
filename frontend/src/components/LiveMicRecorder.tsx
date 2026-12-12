@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { createSession, getStreamToken } from '../services/api';
 import { useAudioStream } from '../hooks/useAudioStream';
 
-export function LiveMicRecorder() {
+export function LiveMicRecorder({ onUpdated }: { onUpdated?: () => void }) {
   const { isStreaming, error, predictions, start, stop } = useAudioStream();
   const [localError, setLocalError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -16,11 +16,17 @@ export function LiveMicRecorder() {
       const session = await createSession('microphone');
       const token = await getStreamToken(session.id);
       await start(session.id, token);
+      onUpdated?.();
     } catch (err) {
       setLocalError(err instanceof Error ? err.message : 'Could not start live stream');
     } finally {
       setStarting(false);
     }
+  };
+
+  const handleStop = () => {
+    stop();
+    onUpdated?.();
   };
 
   const displayError = localError || error;
@@ -49,7 +55,7 @@ export function LiveMicRecorder() {
           </button>
         ) : (
           <button
-            onClick={stop}
+            onClick={handleStop}
             className="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors"
           >
             <Square className="w-3.5 h-3.5" /> Stop Stream

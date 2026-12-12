@@ -123,7 +123,7 @@ export function DashboardPage() {
       {/* Audio Ingestion Workbench */}
       <div className="grid lg:grid-cols-2 gap-6">
         <AudioUploadCard onUploaded={load} />
-        <LiveMicRecorder />
+        <LiveMicRecorder onUpdated={load} />
       </div>
 
       {/* Affect & Safety Timeline */}
