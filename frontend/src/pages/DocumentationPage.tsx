@@ -160,6 +160,25 @@ export function DocumentationPage() {
           ))}
         </div>
       </div>
+      {/* Queue & Redis Architecture */}
+      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-3 text-xs">
+        <h2 className="font-semibold text-sm text-slate-100 flex items-center gap-2">
+          <GitBranch className="w-4 h-4 text-sky-400" /> 5. Asynchronous Audio Queue &amp; Redis Worker
+        </h2>
+        <p className="text-slate-300 leading-relaxed">
+          When a WAV recording is uploaded via <code>POST /api/v1/sessions/{'{id}'}/upload</code>, Laravel stores the file in{' '}
+          <code>storage/app/private/audio/</code>, marks the session as <code>queued</code>, and pushes{' '}
+          <code>ProcessAudioJob</code> onto Redis list <code>queues:default</code>.
+        </p>
+        <p className="text-slate-400 leading-relaxed">
+          The background worker (<code>php artisan queue:work redis</code>, started automatically inside{' '}
+          <code>backend</code> and the dedicated <code>queue</code> container) pops the job, sends the WAV to Python{' '}
+          <code>POST /api/v1/audio/analyze</code>, persists <code>affect_predictions</code>, runs the fail-closed{' '}
+          <code>SafetyKernelService</code>, and updates the session to <code>completed</code>. If any historical session
+          remains in <code>queued</code> state, <strong>System Status</strong> flags the worker as{' '}
+          <strong className="text-amber-300">DEGRADED</strong> and lets you flush it with one click.
+        </p>
+      </div>
     </div>
   );
 }

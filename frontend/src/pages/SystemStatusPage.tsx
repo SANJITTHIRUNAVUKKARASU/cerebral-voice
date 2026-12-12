@@ -88,7 +88,24 @@ export function SystemStatusPage() {
         </div>
       )}
 
-      <div className="grid md:grid-cols-2 gap-4">
+      {loading && !data ? (
+        <div className="grid md:grid-cols-2 gap-4">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-3 animate-pulse"
+            >
+              <div className="flex items-center justify-between">
+                <div className="h-4 w-40 bg-slate-800 rounded" />
+                <div className="h-5 w-20 bg-slate-800 rounded-full" />
+              </div>
+              <div className="h-3 w-56 bg-slate-800/80 rounded" />
+              <div className="h-8 w-full bg-slate-950 rounded-lg border border-slate-800" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="grid md:grid-cols-2 gap-4">
         {services.map((svc) => {
           const isOk = svc.status === 'running';
           const isDegraded = svc.status === 'degraded';
@@ -153,7 +170,8 @@ export function SystemStatusPage() {
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

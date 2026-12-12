@@ -75,15 +75,16 @@ class SystemStatusController extends Controller
 
         // 4. Queue Worker inference check
         $stuckQueuedSessions = DB::table('sessions')->where('status', 'queued')->count();
+        $failedJobs = DB::table('failed_jobs')->count();
         $queueStatus = ($redisOk && $stuckQueuedSessions === 0) ? 'running' : ($stuckQueuedSessions > 0 ? 'degraded' : 'offline');
         $services[] = [
             'key' => 'queue',
-            'name' => 'Laravel Queue Worker',
+            'name' => 'Laravel Queue Worker (Redis)',
             'status' => $queueStatus,
             'detail' => $stuckQueuedSessions > 0
-                ? "{$stuckQueuedSessions} session(s) waiting in 'queued' state"
-                : 'Idle / Ready for audio jobs',
-            'command' => 'cd C:\\cerebralvoice; docker compose up -d queue; docker compose restart queue',
+                ? "{$stuckQueuedSessions} session(s) waiting in 'queued' · {$failedJobs} failed job(s)"
+                : "Active · {$queuedJobs} queued in Redis · {$failedJobs} failed job(s)",
+            'command' => 'cd C:\\cerebralvoice; docker compose up --build -d backend queue',
             'actionable' => $stuckQueuedSessions > 0,
         ];
 

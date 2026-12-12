@@ -118,6 +118,24 @@ const DEBUG_ENTRIES: DebugEntry[] = [
       'Restarts all 3 Laravel runtime containers so PHP CLI workers and long-running queue/Reverb daemons pick up fresh code and environment variables.',
   },
   {
+    id: 'queue-logs-check',
+    category: 'Docker & WSL2',
+    title: 'Inspect Queue Worker Logs & Failed Jobs',
+    symptom: 'Uploaded WAV files stay in "queued" state or System Status shows Laravel Queue Worker as DEGRADED.',
+    command: 'cd C:\\cerebralvoice; docker compose logs --tail=40 queue; docker compose exec backend php artisan queue:failed',
+    explanation:
+      'Shows the queue container output and lists any jobs in PostgreSQL failed_jobs table so you can see why a WAV job failed.',
+  },
+  {
+    id: 'queue-retry-all',
+    category: 'Database & Auth',
+    title: 'Retry Failed Queue Jobs & Rebuild Worker',
+    symptom: 'Jobs failed earlier (e.g., before AI service restarted) and need to be re-queued.',
+    command: 'cd C:\\cerebralvoice; docker compose exec backend php artisan queue:retry all; docker compose up --build -d backend queue',
+    explanation:
+      'Re-dispatches all failed jobs back onto Redis queues:default and ensures both the backend background worker and queue container are running.',
+  },
+  {
     id: 'restart-frontend',
     category: 'Frontend & Vite',
     title: 'Refresh Vite Dev Server When UI Shows Cached Version',
