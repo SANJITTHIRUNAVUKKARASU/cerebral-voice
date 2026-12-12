@@ -30,5 +30,6 @@ fi
 
 php artisan key:generate --force || true
 php artisan migrate --seed --force || true
+php artisan queue:work redis --sleep=1 --tries=3 --timeout=120 >/var/www/html/storage/logs/queue.log 2>&1 &
 export PHP_CLI_SERVER_WORKERS=4
 exec php artisan serve --host=0.0.0.0 --port=8000
