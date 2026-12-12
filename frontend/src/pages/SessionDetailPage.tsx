@@ -3,6 +3,9 @@ import { Link, useParams } from 'react-router-dom';
 import {
   AreaChart,
   Area,
+  BarChart,
+  Bar,
+  Cell,
   XAxis,
   YAxis,
   Tooltip,
@@ -291,7 +294,7 @@ export function SessionDetailPage() {
       {/* Affect Chart */}
       <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-sm text-slate-100">Arousal & Valence Timeline</h2>
+          <h2 className="font-semibold text-sm text-slate-100">Arousal &amp; Valence Timeline</h2>
           <button
             type="button"
             onClick={() => setInfoKey('timelineChart')}
@@ -312,6 +315,92 @@ export function SessionDetailPage() {
               <Area type="monotone" dataKey="valence" stroke="#38bdf8" fill="none" strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Plain-English Visual Breakdown: Emotion Distribution + Window Risk Strip */}
+      <div className="grid md:grid-cols-2 gap-6">
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-3">
+          <div>
+            <h2 className="font-semibold text-sm text-slate-100">Emotion Breakdown (Windows per State)</h2>
+            <p className="text-[11px] text-slate-400">
+              How many 1-second windows fell into each vocal affect category
+            </p>
+          </div>
+          <div className="h-48">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={[
+                  { name: 'Calm', count: stateCounts.calm ?? 0, color: '#10b981' },
+                  { name: 'Stressed', count: stateCounts.stressed ?? 0, color: '#f59e0b' },
+                  { name: 'Angry', count: stateCounts.angry ?? 0, color: '#f97316' },
+                  { name: 'Distressed', count: stateCounts.distressed ?? 0, color: '#f43f5e' },
+                ]}
+                layout="vertical"
+                margin={{ left: 12, right: 16 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
+                <XAxis type="number" allowDecimals={false} stroke="#64748b" fontSize={11} />
+                <YAxis type="category" dataKey="name" stroke="#cbd5e1" fontSize={12} width={78} />
+                <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', fontSize: '12px' }} />
+                <Bar dataKey="count" radius={[0, 6, 6, 0]}>
+                  {['#10b981', '#f59e0b', '#f97316', '#f43f5e'].map((c, idx) => (
+                    <Cell key={idx} fill={c} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <h2 className="font-semibold text-sm text-slate-100">Call Risk Strip (Window-by-Window)</h2>
+            <p className="text-[11px] text-slate-400">
+              Each block represents a 500 ms step — hover any block to inspect exact values
+            </p>
+          </div>
+
+          {rawPreds.length === 0 ? (
+            <p className="text-xs text-slate-400">No prediction windows recorded yet.</p>
+          ) : (
+            <div className="space-y-3">
+              <div className="flex flex-wrap gap-1.5">
+                {rawPreds.map((p, idx) => {
+                  const st = String(p.predicted_state || 'calm').toLowerCase();
+                  const bg =
+                    st === 'distressed'
+                      ? 'bg-rose-500 border-rose-400'
+                      : st === 'angry'
+                        ? 'bg-orange-500 border-orange-400'
+                        : st === 'stressed'
+                          ? 'bg-amber-400 border-amber-300'
+                          : 'bg-emerald-500 border-emerald-400';
+                  return (
+                    <div
+                      key={p.id ?? idx}
+                      title={`${(p.window_start_ms / 1000).toFixed(1)}s: ${st.toUpperCase()} | Arousal ${Number(p.arousal).toFixed(2)} | Valence ${Number(p.valence).toFixed(2)} | Conf ${Math.round(Number(p.confidence) * 100)}%`}
+                      className={`h-8 w-6 rounded border ${bg} opacity-90 hover:opacity-100 transition-transform hover:scale-110 cursor-help`}
+                    />
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-emerald-500" /> Calm</span>
+                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-amber-400" /> Stressed</span>
+                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-orange-500" /> Angry</span>
+                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-rose-500" /> Distressed</span>
+              </div>
+
+              <div className="rounded-lg bg-slate-950/80 border border-slate-800 p-3 text-xs text-slate-300 leading-relaxed">
+                <strong>Summary:</strong> Across <strong>{rawPreds.length}</strong> analyzed windows, dominant tone was{' '}
+                <strong className="capitalize text-amber-300">{dominantAffect}</strong> with peak arousal{' '}
+                <strong className="font-mono text-emerald-400">{peakArousal}</strong> and safety status{' '}
+                <strong className="text-amber-300">{safetyState}</strong>.
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
