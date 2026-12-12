@@ -47,7 +47,11 @@ class HandoffController extends Controller
         ]);
 
         $audit->record($request->user()?->id, $id, 'handoff.requested', 'handoff_event', $handoffId, [], $request->ip());
-        event(new SessionUpdated($id, 'handoff.requested', ['handoff_id' => $handoffId]));
+        try {
+            event(new SessionUpdated($id, 'handoff.requested', ['handoff_id' => $handoffId]));
+        } catch (\Throwable $e) {
+            // Do not fail persisted handoff if Reverb broadcast is temporarily unavailable
+        }
 
         return response()->json(['success' => true, 'data' => ['id' => $handoffId, 'status' => 'pending']], 201);
     }
@@ -66,7 +70,11 @@ class HandoffController extends Controller
             ]);
 
         $audit->record($userId, $id, 'handoff.acknowledged', 'session', $id, [], $request->ip());
-        event(new SessionUpdated($id, 'handoff.acknowledged', ['assigned_to' => $userId]));
+        try {
+            event(new SessionUpdated($id, 'handoff.acknowledged', ['assigned_to' => $userId]));
+        } catch (\Throwable $e) {
+            // Do not fail persisted acknowledgement if Reverb broadcast is temporarily unavailable
+        }
 
         return response()->json(['success' => true, 'message' => 'Handoff acknowledged']);
     }

@@ -122,7 +122,10 @@ export async function requestHandoff(sessionId: string, notes: string): Promise<
     headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
     body: JSON.stringify({ notes }),
   });
-  if (!res.ok) throw new Error('Failed to request handoff');
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || 'Failed to request handoff');
+  }
 }
 
 export async function acknowledgeHandoff(sessionId: string): Promise<void> {
@@ -139,7 +142,23 @@ export async function releaseSafetyLatch(sessionId: string, reason: string): Pro
     headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
     body: JSON.stringify({ reason }),
   });
-  if (!res.ok) throw new Error('Failed to release safety latch');
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || 'Failed to release safety latch');
+  }
+}
+
+export async function updateRecommendedActionStatus(
+  sessionId: string,
+  actionId: string,
+  status: 'acknowledged' | 'completed'
+): Promise<void> {
+  const res = await fetch(`${API_BASE}/sessions/${sessionId}/actions/${actionId}/status`, {
+    method: 'POST',
+    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
+  if (!res.ok) throw new Error('Failed to update recommended action');
 }
 
 export async function fetchAlerts(): Promise<any[]> {

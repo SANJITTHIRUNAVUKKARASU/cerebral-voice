@@ -66,6 +66,39 @@ class SessionController extends Controller
         return response()->json(['success' => true, 'data' => ['state' => $safety, 'events' => $events]]);
     }
 
+    public function updateActionStatus(Request $request, string $id, string $actionId): JsonResponse
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:acknowledged,completed',
+        ]);
+
+        $updated = DB::table('recommended_actions')
+            ->where('id', $actionId)
+            ->where('session_id', $id)
+            ->update([
+                'status' => $validated['status'],
+                'updated_at' => now(),
+            ]);
+
+        if (!$updated) {
+            return response()->json(['success' => false, 'message' => 'Recommended action not found'], 404);
+        }
+
+        DB::table('audit_logs')->insert([
+            'id' => (string) Str::uuid(),
+            'user_id' => $request->user()?->id,
+            'session_id' => $id,
+            'action' => 'recommended_action.' . $validated['status'],
+            'entity_type' => 'recommended_action',
+            'entity_id' => $actionId,
+            'metadata' => json_encode(['status' => $validated['status']]),
+            'ip_address' => $request->ip(),
+            'created_at' => now(),
+        ]);
+
+        return response()->json(['success' => true, 'message' => 'Action updated']);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([

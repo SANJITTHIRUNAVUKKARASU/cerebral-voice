@@ -29,6 +29,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/sessions/{id}/handoff', [HandoffController::class, 'requestHandoff']);
         Route::post('/sessions/{id}/handoff/acknowledge', [HandoffController::class, 'acknowledge']);
         Route::post('/sessions/{id}/release', [SessionController::class, 'release']);
+        Route::post('/sessions/{id}/actions/{actionId}/status', [SessionController::class, 'updateActionStatus']);
 
         Route::get('/alerts', [HandoffController::class, 'alerts']);
         Route::get('/models', [ModelEvaluationController::class, 'models']);
