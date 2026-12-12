@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
 import App from './App';
 
-describe('Cerebral-Voice AI Frontend', () => {
+describe('Cerebral-Voice Frontend', () => {
   beforeEach(() => {
     localStorage.clear();
   });
@@ -16,11 +16,11 @@ describe('Cerebral-Voice AI Frontend', () => {
     localStorage.setItem('cv_auth_token', 'test-token');
     localStorage.setItem(
       'cv_auth_user',
-      JSON.stringify({ id: 1, name: 'Supervisor Demo', email: 'supervisor@cerebralvoice.local', role: 'supervisor' })
+      JSON.stringify({ id: 1, name: 'Supervisor', email: 'supervisor@cerebralvoice.local', role: 'supervisor' })
     );
     window.history.pushState({}, '', '/');
     render(<App />);
-    expect(screen.getByText(/Cerebral-Voice AI/i)).toBeInTheDocument();
+    expect(screen.getByText(/CEREBRAL-VOICE/i)).toBeInTheDocument();
     expect(screen.getByText(/Batch Recording Upload/i)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Live Microphone Stream/i })).toBeInTheDocument();
   });
