@@ -1,0 +1,143 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../infrastructure/docker/frontend/Dockerfile
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_BASE_URL=${VITE_API_BASE_URL:-http://localhost:8000/api/v1}
+      - VITE_AI_WS_URL=${VITE_AI_WS_URL:-ws://localhost:8001/ws/v1}
+      - VITE_REVERB_APP_KEY=${REVERB_APP_KEY:-cerebral-voice-key}
+      - VITE_REVERB_HOST=${VITE_REVERB_HOST:-localhost}
+      - VITE_REVERB_PORT=${REVERB_PORT:-8080}
+    depends_on:
+      - backend
+    networks:
+      - cerebral_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../infrastructure/docker/backend/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/var/www/html
+      - ./storage:/storage
+    env_file:
+      - .env.example
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "echo file_get_contents('http://localhost:8000/up') !== false ? exit(0) : exit(1);"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cerebral_net
+
+  queue:
+    build:
+      context: ./backend
+      dockerfile: ../infrastructure/docker/backend/Dockerfile
+    command: php artisan queue:work redis --sleep=1 --tries=3 --timeout=120
+    volumes:
+      - ./backend:/var/www/html
+      - ./storage:/storage
+    env_file:
+      - .env.example
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    networks:
+      - cerebral_net
+
+  reverb:
+    build:
+      context: ./backend
+      dockerfile: ../infrastructure/docker/backend/Dockerfile
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./backend:/var/www/html
+    env_file:
+      - .env.example
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - cerebral_net
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: ../infrastructure/docker/ai-service/Dockerfile
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./ai-service:/app
+      - ./storage:/storage
+      - hf_cache:/root/.cache/huggingface
+    env_file:
+      - .env.example
+    environment:
+      - LARAVEL_INTERNAL_URL=http://backend:8000/api/internal/v1
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cerebral_net
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-cerebral_voice}
+      POSTGRES_USER: ${DB_USERNAME:-cerebral}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-cerebral_local_dev_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-cerebral} -d ${DB_DATABASE:-cerebral_voice}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - cerebral_net
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - cerebral_net
+
+volumes:
+  postgres_data:
+  redis_data:
+  hf_cache:
+
+networks:
+  cerebral_net:
+    driver: bridge

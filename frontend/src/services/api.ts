@@ -1,0 +1,77 @@
+import type { DashboardOverview, Session } from '../types/api';
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+
+function getAuthHeaders(): HeadersInit {
+  const token = localStorage.getItem('cv_auth_token');
+  return {
+    Accept: 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
+export async function login(email: string, password: string): Promise<{ token: string; user: { name: string; role: string } }> {
+  const res = await fetch(`${API_BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) throw new Error('Invalid credentials');
+  const json = await res.json();
+  localStorage.setItem('cv_auth_token', json.data.token);
+  return json.data;
+}
+
+export async function fetchDashboardOverview(): Promise<DashboardOverview> {
+  const res = await fetch(`${API_BASE}/dashboard/overview`, { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error('Failed to load dashboard overview');
+  const json = await res.json();
+  return json.data;
+}
+
+export async function fetchSessions(): Promise<Session[]> {
+  const res = await fetch(`${API_BASE}/sessions`, { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error('Failed to load sessions');
+  const json = await res.json();
+  return json.data;
+}
+
+export async function createSession(inputType: 'upload' | 'microphone'): Promise<Session> {
+  const res = await fetch(`${API_BASE}/sessions`, {
+    method: 'POST',
+    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      input_type: inputType,
+      language: 'en-IN',
+      consent_confirmed: true,
+      metadata: { source: 'web-dashboard' },
+    }),
+  });
+  if (!res.ok) throw new Error('Failed to create session');
+  const json = await res.json();
+  return json.data;
+}
+
+export async function uploadSessionAudio(sessionId: string, file: File, sampleRate: 8000 | 16000 = 16000): Promise<void> {
+  const form = new FormData();
+  form.append('audio', file);
+  form.append('sample_rate', String(sampleRate));
+  form.append('language', 'en-IN');
+
+  const res = await fetch(`${API_BASE}/sessions/${sessionId}/upload`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: form,
+  });
+  if (!res.ok) throw new Error('Failed to upload WAV audio');
+}
+
+export async function getStreamToken(sessionId: string): Promise<string> {
+  const res = await fetch(`${API_BASE}/sessions/${sessionId}/stream-token`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error('Failed to obtain stream token');
+  const json = await res.json();
+  return json.data.token;
+}
