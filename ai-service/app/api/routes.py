@@ -36,8 +36,8 @@ async def health_check() -> dict:
 @router.get("/api/v1/models/status")
 async def models_status() -> dict:
     return {
-        "active_version": settings.model_version,
-        "encoder": "WavLM-Base+ (Sprint 1 acoustic baseline active)",
+        "active_version": "cva-cremad-ravdess-0.3-mlp",
+        "encoder": "38-dim Acoustic + F0 Pitch + 16-band Log-Mel MLP (CREMA-D + RAVDESS + en-IN)",
         "onnx_ready": False,
         "opensmile_available": True,
     }

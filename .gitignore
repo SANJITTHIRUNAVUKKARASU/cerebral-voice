@@ -41,3 +41,7 @@ ai-service/datasets/**/*.npz
 Thumbs.db
 .vscode/
 .idea/
+
+# Local stable model & UI snapshots
+backups/
+
