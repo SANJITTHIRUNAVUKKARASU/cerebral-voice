@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Lock } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Lock, ShieldCheck } from 'lucide-react';
 import { login } from '../services/api';
 import { BrandLogo } from '../components/BrandLogo';
+import { ParticleBackground } from '../components/ParticleBackground';
 
 const DEMO_ROLES = [
   { label: 'Admin', email: 'admin@cerebralvoice.local' },
@@ -24,7 +25,7 @@ export function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
-      navigate('/', { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch {
       setError('Authentication failed. Verify credentials or backend status.');
     } finally {
@@ -33,29 +34,44 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#05080f] p-6">
-      <div className="w-full max-w-md rounded-xl border border-sky-500/30 hud-card p-8 space-y-6">
+    <div className="min-h-screen flex items-center justify-center bg-[#A99E8E] relative overflow-hidden p-6">
+      <ParticleBackground />
+
+      <div className="relative z-10 w-full max-w-[430px] editorial-panel p-8 space-y-6 animate-fade-slide">
+        <div className="flex items-center justify-between">
+          <Link to="/" className="text-[12px] text-[#4A4238] hover:text-[#71836B] inline-flex items-center gap-1 font-medium">
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
+          </Link>
+          <span className="font-mono text-[10.5px] px-2.5 py-0.5 rounded-full bg-[#71836B]/15 text-[#586853] font-semibold">
+            RBAC
+          </span>
+        </div>
+
         <div className="flex flex-col items-center text-center gap-2.5">
-          <BrandLogo size="lg" />
+          <div className="w-14 h-14 rounded-2xl bg-[#EFEDE5] border border-[#DCD8CD] flex items-center justify-center">
+            <BrandLogo size="md" />
+          </div>
           <div>
-            <h1 className="font-display font-bold text-2xl tracking-widest text-slate-100">CEREBRAL-VOICE</h1>
-            <p className="text-xs text-slate-400">Authorized Operations &amp; Borrower Protection Kernel</p>
+            <h1 className="font-editorial text-[26px] font-medium text-[#2F2A24]">CEREBRAL-VOICE</h1>
+            <p className="text-[12.5px] text-[#675E52] mt-0.5">
+              Authorized Operations &amp; Borrower Protection Kernel
+            </p>
           </div>
         </div>
 
         {/* Quick Role Switcher */}
         <div className="space-y-1.5">
-          <span className="text-[11px] text-slate-400">Select Enterprise Role:</span>
+          <span className="font-heading text-[11.5px] font-semibold text-[#4A4238]">Select Enterprise Role</span>
           <div className="grid grid-cols-4 gap-1.5">
             {DEMO_ROLES.map((r) => (
               <button
                 key={r.label}
                 type="button"
                 onClick={() => setEmail(r.email)}
-                className={`py-1.5 rounded-md text-xs font-medium border transition-colors ${
+                className={`py-1.5 rounded-xl text-[12px] font-semibold border transition-all ${
                   email === r.email
-                    ? 'bg-sky-500/15 border-sky-400/60 text-sky-300'
-                    : 'bg-[#070b13] border-slate-800 text-slate-400 hover:text-slate-200'
+                    ? 'bg-[#71836B] border-[#71836B] text-[#F7F6F1]'
+                    : 'bg-[#EFEDE5] border-[#DCD8CD] text-[#4A4238] hover:border-[#71836B]/50'
                 }`}
               >
                 {r.label}
@@ -66,44 +82,46 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <p className="text-xs px-3 py-2 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-300">
+            <p className="text-[12.5px] px-3 py-2 rounded-xl bg-[#4A4238] text-[#F7F6F1]">
               {error}
             </p>
           )}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">Operator / Admin Email</label>
+            <label className="text-[12.5px] font-semibold text-[#2F2A24]">Operator / Admin Email</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg bg-[#070b13] border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-400"
+              className="w-full rounded-xl editorial-well px-3.5 py-2.5 text-[13.5px] text-[#2F2A24] focus:outline-none focus:ring-2 focus:ring-[#71836B]/40"
               required
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-300">Password</label>
+            <label className="text-[12.5px] font-semibold text-[#2F2A24]">Password</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg bg-[#070b13] border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-sky-400"
+              className="w-full rounded-xl editorial-well px-3.5 py-2.5 text-[13.5px] text-[#2F2A24] focus:outline-none focus:ring-2 focus:ring-[#71836B]/40"
               required
             />
           </div>
           <button
             disabled={loading}
             type="submit"
-            className="w-full py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 font-semibold text-sm text-white transition-colors shadow-[0_0_16px_rgba(14,165,233,0.25)]"
+            className="w-full py-2.5 btn-sage disabled:opacity-50 text-[13.5px]"
           >
             {loading ? 'Authenticating...' : 'Sign In to Console'}
           </button>
         </form>
 
-        <div className="pt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
-          <span className="flex items-center gap-1">
-            <Lock className="w-3 h-3 text-emerald-400" /> Fail-Closed Kernel Enabled
+        <div className="pt-4 border-t border-[#4A4238]/12 flex items-center justify-between text-[11.5px] text-[#675E52]">
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#71836B]" /> Fail-Closed Kernel Enabled
           </span>
-          <span className="font-mono">RBAC · en-IN</span>
+          <span className="inline-flex items-center gap-1 font-mono">
+            <Lock className="w-3 h-3" /> en-IN · 16 kHz
+          </span>
         </div>
       </div>
     </div>

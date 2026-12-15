@@ -6,6 +6,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { DebugPlaybookPage } from './pages/DebugPlaybookPage';
 import { DocumentationPage } from './pages/DocumentationPage';
 import { EvaluationPage } from './pages/EvaluationPage';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { SessionDetailPage } from './pages/SessionDetailPage';
 import { SystemStatusPage } from './pages/SystemStatusPage';
@@ -21,7 +22,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
 function RedirectIfAuth({ children }: { children: ReactNode }) {
   const token = localStorage.getItem('cv_auth_token');
   if (token) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
   return <>{children}</>;
 }
@@ -30,6 +31,7 @@ export function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<LandingPage />} />
         <Route
           path="/login"
           element={
@@ -45,7 +47,7 @@ export function App() {
             </RequireAuth>
           }
         >
-          <Route path="/" element={<DashboardPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/sessions/:id" element={<SessionDetailPage />} />
           <Route path="/alerts" element={<AlertsPage />} />
           <Route path="/evaluation" element={<EvaluationPage />} />

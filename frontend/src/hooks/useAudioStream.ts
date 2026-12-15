@@ -4,12 +4,14 @@ import type { PredictionPoint } from '../types/api';
 const WS_BASE = import.meta.env.VITE_AI_WS_URL || 'ws://localhost:8001/ws/v1';
 
 const EMPTY_WAVE = Array.from({ length: 24 }, () => 8);
+const EMPTY_RADIAL = Array.from({ length: 36 }, () => 6);
 
 export function useAudioStream() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [predictions, setPredictions] = useState<PredictionPoint[]>([]);
   const [waveform, setWaveform] = useState<number[]>(EMPTY_WAVE);
+  const [radialBars, setRadialBars] = useState<number[]>(EMPTY_RADIAL);
   const [inputLevel, setInputLevel] = useState(0);
   const [chunkCount, setChunkCount] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -17,6 +19,8 @@ export function useAudioStream() {
   const wsRef = useRef<WebSocket | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const rafRef = useRef<number | null>(null);
   const seqRef = useRef<number>(1);
   const timerRef = useRef<number | null>(null);
 
@@ -25,6 +29,11 @@ export function useAudioStream() {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
     }
+    if (rafRef.current) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    analyserRef.current = null;
     wsRef.current?.close();
     wsRef.current = null;
     ctxRef.current?.close();
@@ -33,6 +42,7 @@ export function useAudioStream() {
     streamRef.current = null;
     setIsStreaming(false);
     setWaveform(EMPTY_WAVE);
+    setRadialBars(EMPTY_RADIAL);
     setInputLevel(0);
   }, []);
 
@@ -88,6 +98,27 @@ export function useAudioStream() {
         const audioCtx = new AudioContext({ sampleRate: 16000 });
         ctxRef.current = audioCtx;
         const source = audioCtx.createMediaStreamSource(mediaStream);
+
+        // Real-time AnalyserNode for smooth 60fps 3D radial frequency visualization
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        analyser.smoothingTimeConstant = 0.78;
+        analyserRef.current = analyser;
+        const freqData = new Uint8Array(analyser.frequencyBinCount);
+
+        const renderFrame = () => {
+          if (!analyserRef.current) return;
+          analyserRef.current.getByteFrequencyData(freqData);
+          const nextRadial: number[] = [];
+          for (let i = 0; i < 36; i++) {
+            const bin = freqData[i % freqData.length] || 0;
+            nextRadial.push(Math.max(8, Math.min(100, Math.round((bin / 255) * 100))));
+          }
+          setRadialBars(nextRadial);
+          rafRef.current = window.requestAnimationFrame(renderFrame);
+        };
+        rafRef.current = window.requestAnimationFrame(renderFrame);
+
         const processor = audioCtx.createScriptProcessor(8192, 1, 1);
 
         timerRef.current = window.setInterval(() => {
@@ -98,7 +129,6 @@ export function useAudioStream() {
           if (ws.readyState !== WebSocket.OPEN) return;
           const floatData = e.inputBuffer.getChannelData(0);
 
-          // Compute 24-bar live waveform & input VU level
           const step = Math.floor(floatData.length / 24);
           const bars: number[] = [];
           let sumSq = 0;
@@ -127,6 +157,7 @@ export function useAudioStream() {
           ws.send(pcm16.buffer);
         };
 
+        source.connect(analyser);
         source.connect(processor);
         processor.connect(audioCtx.destination);
         setIsStreaming(true);
@@ -142,6 +173,7 @@ export function useAudioStream() {
     error,
     predictions,
     waveform,
+    radialBars,
     inputLevel,
     chunkCount,
     elapsedSeconds,

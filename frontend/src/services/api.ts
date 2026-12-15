@@ -77,18 +77,49 @@ export async function createSession(inputType: 'upload' | 'microphone'): Promise
 }
 
 export async function uploadSessionAudio(sessionId: string, file: File, sampleRate: 8000 | 16000 = 16000): Promise<void> {
-  const form = new FormData();
-  form.append('audio', file);
-  form.append('sample_rate', String(sampleRate));
-  form.append('language', 'en-IN');
+  return uploadSessionAudioWithProgress(sessionId, file, sampleRate);
+}
 
-  const res = await fetch(`${API_BASE}/sessions/${sessionId}/upload`, {
-    method: 'POST',
-    headers: getAuthHeaders(),
-    body: form,
+export function uploadSessionAudioWithProgress(
+  sessionId: string,
+  file: File,
+  sampleRate: 8000 | 16000 = 16000,
+  onProgress?: (pct: number) => void
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const form = new FormData();
+    form.append('audio', file);
+    form.append('sample_rate', String(sampleRate));
+    form.append('language', 'en-IN');
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_BASE}/sessions/${sessionId}/upload`);
+    xhr.setRequestHeader('Accept', 'application/json');
+    const token = localStorage.getItem('cv_auth_token');
+    if (token) {
+      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    }
+
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable && onProgress) {
+        onProgress(Math.min(100, Math.round((ev.loaded / ev.total) * 100)));
+      }
+    };
+
+    xhr.onload = () => {
+      if (xhr.status === 401) {
+        reject(new Error('Please sign in first to upload audio'));
+      } else if (xhr.status >= 200 && xhr.status < 300) {
+        onProgress?.(100);
+        resolve();
+      } else {
+        reject(new Error('Failed to upload WAV audio'));
+      }
+    };
+
+    xhr.onerror = () => reject(new Error('Network error while uploading WAV audio'));
+    xhr.send(form);
   });
-  if (res.status === 401) throw new Error('Please sign in first to upload audio');
-  if (!res.ok) throw new Error('Failed to upload WAV audio');
 }
 
 export async function getStreamToken(sessionId: string): Promise<string> {
